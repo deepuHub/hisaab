@@ -267,8 +267,12 @@ function initGate() {
 }
 function ago(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
 // Draw a trip from a load answer (fresh or saved on this phone).
+function fixD(v) { const s = String(v == null ? '' : v); if (!/^\d{5}(\.\d+)?$/.test(s)) return v; const ms = Math.round((Number(s) - 25569) * 864e5); return new Date(ms).toISOString().slice(0, s.indexOf('.') > 0 ? 16 : 10).replace('T', ' '); }
 function show(raw) {
   const d = JSON.parse(JSON.stringify(raw));
+  (d.expenses || []).concat(d.payments || []).forEach((x) => { x.date = fixD(x.date); });
+  if (d.trip) { d.trip.start = fixD(d.trip.start); d.trip.end = fixD(d.trip.end); }
+  (d.trips || []).concat(d.summary || []).forEach((t) => { t.start = fixD(t.start); t.end = fixD(t.end); });
   d.allExpenses = d.expenses || []; d.expenses = d.allExpenses.filter((e) => !e.deleted); d.history = d.history || []; d.allPayments = d.payments || []; d.payments = d.allPayments.filter((x) => !x.deleted); d.feedback = d.feedback || [];
   S.data = d; S.raw = raw; derive();
   if (!S.sel || !S.D.ids.includes(S.sel)) S.sel = d.me.id && S.D.ids.includes(d.me.id) ? d.me.id : S.D.ids[0];
@@ -571,7 +575,7 @@ function vStory() {
   ks.forEach((k) => {
     const ex = S.data.expenses.filter((e) => e.date === k).sort((a, b) => b.amount - a.amount);
     h += '<div style="display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #1F1B17"><div style="width:56px;flex:none"><div class="num" style="font-size:22px">' + dt(k).split(' ')[0] + '</div><div class="lbl">' + dt(k).split(' ')[1] + '</div></div><div style="flex:1;min-width:0"><div class="num" style="color:#FFB020;margin-bottom:6px">' + inr(S.D.day[k]) + '</div><div style="display:flex;flex-wrap:wrap;gap:6px">' +
-      ex.map((e) => '<button class="chip tapc" data-exp="' + esc(e.id) + '" style="cursor:pointer;background:none;border-color:' + (CATCOL[e.cat] || '#3D352C') + '55">' + esc(e.title) + ' \u00b7 <span class="num">' + inr(e.amount) + '</span></button>').join('') + '</div></div></div>';
+      ex.map((e) => '<button class="chip tapc" data-exp="' + esc(e.id) + '" style="cursor:pointer;background:none;border-color:' + (CATCOL[e.cat] || '#3D352C') + '55">' + esc(e.title) + ' \u00b7 <span class="num" style="white-space:nowrap">' + inr(e.amount) + '</span></button>').join('') + '</div></div></div>';
   });
   return h + '</section>';
 }
