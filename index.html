@@ -458,8 +458,8 @@ function shareOrbit() {
   return '<svg viewBox="0 0 520 520" width="100%" role="img" aria-label="Where ' + esc(D.names[p]) + '\u2019s share went">' + s + '</svg>';
 }
 const MFC = {
-  1: { key: 'mf', pre: '', pane: 'mfp', data: 'paid', left: 'p', title: 'Money flow', lbl: 'who paid \u2192 for what \u00b7 tap a name or category', pcol: '#FFB020', aria: 'Money flow from who paid to each category' },
-  2: { key: 'mf2', pre: '2|', pane: 'mfp2', data: 'share', left: 'c', title: 'Who owes what', lbl: 'each friend\u2019s real share \u00b7 tap a name or category', pcol: '#FF6B4A', aria: 'Each category flowing to every friend\u2019s share of it' }
+  1: { key: 'mf', pre: '', pane: 'mfp', data: 'paid', left: 'c', title: 'Money flow', lbl: 'what was bought \u2192 who paid \u00b7 tap a name or category', pcol: '#FFB020', aria: 'Money flow from each category to who paid for it' },
+  2: { key: 'mf2', pre: '2|', pane: 'mfp2', data: 'share', left: 'p', title: 'Who owes what', lbl: 'each friend \u2192 their real share by category \u00b7 tap a name or category', pcol: '#FF6B4A', aria: 'Each friend flowing to their share of each category' }
 };
 function mfData(n) {
   const k = MFC[n || 1].data, flows = {}, pt = {}, ca = {};
