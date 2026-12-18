@@ -9,7 +9,7 @@
 <title>Hisaab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <style>
 :root{--bg:#11100E;--panel:#171512;--line:#2B2621;--line2:#1F1B17;--ink:#F7F1E6;--mute:#B8AE9C;--soft:#E3D8C4;--cy:#FFB020;--vi:#FF6B4A;--bad:#FF4D6D;--r:18px}
 *{box-sizing:border-box}
@@ -110,6 +110,37 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mu
 .fbc{border:1px solid var(--line);border-left:4px solid;border-radius:14px;padding:12px 14px;margin-top:10px;background:#14120F}.fbh{display:flex;justify-content:space-between;gap:8px;align-items:center}.fbt{font-weight:600;font-size:13px;letter-spacing:.02em}.fbx{margin:6px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.45}.fbf{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}.fbav{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#11100E;font-weight:700;font-size:12px}.fbb{margin-left:auto;min-height:40px;width:auto!important;padding:0 12px}.fbb+.fbb{margin-left:0}.fbwho{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.fbfil{display:flex;flex-wrap:wrap;gap:6px}.fbfil .chip{cursor:pointer;min-height:36px;padding:6px 12px;background:none;font:inherit;font-size:13px}.fbfil .chip.on{background:var(--ink);color:#11100E;border-color:var(--ink)}.seg{display:flex;gap:6px;margin-bottom:10px}.seg button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}.seg button.on{background:var(--fc);border-color:var(--fc);color:#11100E;font-weight:600}#fb_text{min-height:96px;resize:vertical}.bottom .nav button span{font-size:10.5px;max-width:100%;overflow:hidden}@media (max-width:420px){.bottom .nav button span{font-size:9.5px;letter-spacing:-.02em}.bottom .nav button svg{width:19px;height:19px}}svg text{font-family:'Space Grotesk',sans-serif}
 .pulse{animation:pulse 2.4s ease-out infinite}@keyframes pulse{0%{stroke-opacity:.5;r:44}100%{stroke-opacity:0;r:70}}
 .spoke{stroke-dasharray:4 4;animation:dash 1.6s linear infinite}@keyframes dash{to{stroke-dashoffset:-16}}
+
+/* phone fit + sync */
+body{overflow-x:clip}
+#view,.wrap,main{min-width:0;max-width:100%}
+svg{max-width:100%}
+.who{flex-wrap:wrap;justify-content:flex-end;max-width:100%;min-width:0}
+#tripPick{max-width:100%;min-width:0}
+.hrow>*{overflow-wrap:anywhere;min-width:0}
+.vs>*{min-width:0;overflow-wrap:anywhere}
+.syncbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid #3D352C;background:#1A1714;border-radius:14px;padding:10px 12px;font-size:13px;color:var(--soft)}
+#tripMeta.syncing::after{content:' \00b7 updating';color:var(--cy);animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+@media (max-width:560px){
+ header.top{gap:10px}
+ header.top>div{min-width:0;max-width:100%}
+ header.top>div:last-child{align-items:stretch!important;width:100%}
+ .who{justify-content:flex-start;gap:8px}
+ #tripPick{flex:1 1 100%;order:-1}
+ #meName{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .who .btn{min-height:40px;padding:0 12px}
+ .panel h2{font-size:17px}
+ .lbl{letter-spacing:.1em}
+ .tk .nm{font-size:15px}.tk .big{font-size:15px}.tk .rt{padding:10px 10px 10px 0}.tk .mt{font-size:12px}.badge{margin-left:4px;padding:2px 6px}
+ .tgc{font-size:11px;height:34px;border-radius:7px}.tgn{font-size:12px}
+ .tchip{padding:0 11px;font-size:13px}
+ .hf{min-width:0!important}
+ .kpi .big{overflow-wrap:anywhere}
+ .srow .n{min-width:0}
+ .prow input.amt{width:96px}
+ .item{gap:8px}
+}
 </style>
 </head>
 <body>
@@ -131,6 +162,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mu
 
 <div id="app" class="hidden">
   <div class="wrap">
+    <div id="syncbar" class="syncbar hidden"><span>Saved copy from <b id="syncAt"></b>. Sign in to see the latest.</span><div id="gbtn2"></div></div>
     <header class="top">
       <div>
         <span class="lbl" id="tripMeta"></span>
@@ -179,8 +211,9 @@ function toast(m) { const t = $('toast'); t.textContent = m; t.classList.remove(
 async function api(action, body) {
   if (window.HISAAB_DEMO) return window.HISAAB_DEMO(action, body || {});
   const res = await fetch(CONFIG.API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(Object.assign({ action: action, idToken: S.token }, body || {})) });
+    body: JSON.stringify(Object.assign({ action: action, idToken: S.token, trip: S.data && S.data.trip ? S.data.trip.id : undefined }, body || {})) });
   const j = await res.json();
+  if (j.load && j.load.trip) S.nextLoad = j.load;
   if (j.error === 'signin') { signOut(true); throw new Error('Please sign in again'); }
   if (j.error === 'not_allowed') { signOut(true); gateError('This Google account (' + j.email + ') is not on the trip list. Ask your trip admin to add it.'); throw new Error('not allowed'); }
   if (j.error === 'read_only') throw new Error('You can view this trip but not change it.');
@@ -192,35 +225,96 @@ async function api(action, body) {
 function gateError(m) { $('gateErr').textContent = m; $('gateErr').classList.remove('hidden'); }
 function onCred(resp) {
   S.token = resp.credential;
-  try { const p = JSON.parse(atob(resp.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); sessionStorage.setItem('hisaab_t', JSON.stringify({ t: S.token, exp: p.exp })); } catch (e) {}
+  try { const p = JSON.parse(atob(resp.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); localStorage.setItem('hisaab_t', JSON.stringify({ t: S.token, exp: p.exp })); const c = cGet(); if (c.email && c.email !== p.email) cClear(); S.email = p.email; } catch (e) {}
+  $('syncbar').classList.add('hidden');
   boot();
 }
+/* ---------- saved copy on this phone, so the app opens at once ---------- */
+const CKEY = 'hisaab_c1';
+function cGet() { try { const c = JSON.parse(localStorage.getItem(CKEY) || 'null'); if (c && c.trips) return c; } catch (e) {} return { trips: {}, at: {} }; }
+function cPut(raw, bg) {
+  try {
+    const c = cGet(); c.trips[raw.trip.id] = raw; c.at[raw.trip.id] = Date.now(); if (!bg) c.last = raw.trip.id; if (S.email) c.email = S.email;
+    const ids = Object.keys(c.trips).sort((a, b) => c.at[b] - c.at[a]); ids.slice(8).forEach((k) => { delete c.trips[k]; delete c.at[k]; });
+    localStorage.setItem(CKEY, JSON.stringify(c));
+  } catch (e) { try { localStorage.removeItem(CKEY); } catch (x) {} }
+}
+function cClear() { try { localStorage.removeItem(CKEY); } catch (e) {} }
 function signOut(silent) {
-  S.token = null; S.data = null; sessionStorage.removeItem('hisaab_t');
-  if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
+  if (!silent) cClear();
+  S.token = null; S.data = null; localStorage.removeItem('hisaab_t'); sessionStorage.removeItem('hisaab_t');
+  if (window.google && google.accounts) { if (silent) google.accounts.id.prompt(); else google.accounts.id.disableAutoSelect(); }
   $('app').classList.add('hidden'); $('gate').classList.remove('hidden');
   if (!silent) toast('Signed out');
 }
 function initGate() {
   if (window.HISAAB_DEMO) { S.token = 'demo'; boot(); return; }
-  try { const s = JSON.parse(sessionStorage.getItem('hisaab_t') || 'null'); if (s && s.exp * 1000 > Date.now() + 60000) { S.token = s.t; boot(); } } catch (e) {}
+  let signed = false;
+  try { const s = JSON.parse(localStorage.getItem('hisaab_t') || 'null'); if (s && s.exp * 1000 > Date.now() + 60000) { S.token = s.t; signed = true; boot(); } } catch (e) {}
+  if (!signed) {
+    // Not signed in on this tab yet: show the saved copy from this phone while Google signs you back in.
+    const c = cGet(), k = c.last;
+    if (k && c.trips[k] && Date.now() - (c.at[k] || 0) < 7 * DAYMS) { try { show(c.trips[k]); $('syncbar').classList.remove('hidden'); $('syncAt').textContent = ago(c.at[k]); } catch (e) {} }
+  }
   const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
   s.onload = () => {
-    google.accounts.id.initialize({ client_id: CONFIG.CLIENT_ID, callback: onCred, auto_select: true, ux_mode: 'popup' });
+    google.accounts.id.initialize({ client_id: CONFIG.CLIENT_ID, callback: onCred, auto_select: true, ux_mode: 'popup', use_fedcm_for_prompt: true });
     google.accounts.id.renderButton($('gbtn'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with' });
+    google.accounts.id.renderButton($('gbtn2'), { theme: 'filled_black', size: 'medium', shape: 'pill', text: 'signin' });
+    if (!signed) google.accounts.id.prompt();
   };
   document.head.appendChild(s);
 }
+function ago(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+// Draw a trip from a load answer (fresh or saved on this phone).
+function show(raw) {
+  const d = JSON.parse(JSON.stringify(raw));
+  d.allExpenses = d.expenses || []; d.expenses = d.allExpenses.filter((e) => !e.deleted); d.history = d.history || []; d.allPayments = d.payments || []; d.payments = d.allPayments.filter((x) => !x.deleted); d.feedback = d.feedback || [];
+  S.data = d; S.raw = raw; derive();
+  if (!S.sel || !S.D.ids.includes(S.sel)) S.sel = d.me.id && S.D.ids.includes(d.me.id) ? d.me.id : S.D.ids[0];
+  $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
+  renderShell(); render();
+}
+// Swap in newer data, but never under an open form or while someone is typing.
+function showWhenFree(raw) {
+  const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && $('view').contains(a) && a.value;
+  if ($('modal').innerHTML || typing) { S.pending = raw; return; }
+  S.pending = null; show(raw);
+}
+function flushPending() { if (S.pending) { const r = S.pending; S.pending = null; show(r); } }
 async function boot(tripId) {
+  const fresh = S.nextLoad; S.nextLoad = null;
+  const c = cGet(), want = tripId || (S.data && S.data.trip && S.data.trip.id) || c.last || '';
+  if (fresh && (!tripId || fresh.trip.id === tripId)) { cPut(fresh); showWhenFree(fresh); return; }
+  const saved = want && c.trips[want], age = saved ? Date.now() - (c.at[want] || 0) : Infinity;
+  let painted = false;
+  if (saved && (tripId || !S.data)) { try { show(saved); painted = true; } catch (e) {} }
+  // Archived trips never change, so a saved copy from today is enough.
+  if (saved && saved.trip && /archiv/i.test(String(saved.trip.status || '')) && age < DAYMS) { if (!painted) showWhenFree(saved); setSync(false); return; }
+  setSync(true);
   try {
-    const d = await api('load', { trip: tripId || (S.data && S.data.trip && S.data.trip.id) });
+    const d = await api('load', { trip: want || undefined });
     if (!d.trip) { gateError('You are not on any trip yet.'); return; }
-    d.allExpenses = d.expenses || []; d.expenses = d.allExpenses.filter((e) => !e.deleted); d.history = d.history || []; d.allPayments = d.payments || []; d.payments = d.allPayments.filter((x) => !x.deleted); d.feedback = d.feedback || [];
-    S.data = d; derive();
-    if (!S.sel || !S.D.ids.includes(S.sel)) S.sel = d.me.id && S.D.ids.includes(d.me.id) ? d.me.id : S.D.ids[0];
-    $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
-    renderShell(); render();
-  } catch (e) { if (e.message !== 'not allowed') gateError(e.message); }
+    cPut(d);
+    const same = S.raw && JSON.stringify(S.raw) === JSON.stringify(d);
+    if (!same) { if (S.data && S.data.trip && S.data.trip.id === d.trip.id) showWhenFree(d); else show(d); }
+    prefetch();
+  } catch (e) {
+    if (e.message === 'not allowed') return;
+    if (S.data) toast('Could not refresh: ' + e.message); else gateError(e.message);
+  } finally { setSync(false); }
+}
+function setSync(on) { const m = $('tripMeta'); if (m) m.classList.toggle('syncing', !!on); }
+// Once a session, quietly fetch your other trips so switching is instant.
+async function prefetch() {
+  if (S.prefetched || window.HISAAB_DEMO) return; S.prefetched = true;
+  await new Promise((r) => setTimeout(r, 2500));
+  const c = cGet();
+  for (const t of (S.data && S.data.trips) || []) {
+    if (!S.token || (S.data && t.id === S.data.trip.id)) continue;
+    if (c.trips[t.id] && Date.now() - (c.at[t.id] || 0) < (/archiv/i.test(String(t.status || '')) ? DAYMS : 10 * 60000)) continue;
+    try { const d = await fetch(CONFIG.API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'load', idToken: S.token, trip: t.id }) }).then((r) => r.json()); if (d && d.trip) cPut(d, true); } catch (e) {}
+  }
 }
 
 /* ---------- maths ---------- */
@@ -276,7 +370,7 @@ function renderShell() {
 const isArch = () => !!(S.data && S.data.trip && /archiv/i.test(String(S.data.trip.status || '')));
 const canRole = () => S.data && (S.data.me.role === 'editor' || S.data.me.role === 'admin');
 const canEdit = () => canRole() && !isArch();
-function go(v) { S.view = v; renderShell(); render(); window.scrollTo({ top: 0 }); }
+function go(v) { S.view = v; if (S.pending) { flushPending(); } else { renderShell(); render(); } window.scrollTo({ top: 0 }); }
 function render() { const f = { trips: vTrips, deck: vDeck, ledger: vLedger, shares: vShares, story: vStory, settle: vSettle, feedback: vFeedback, activity: vActivity }[S.view]; $('view').innerHTML = f(); }
 
 /* ---------- charts ---------- */
@@ -574,16 +668,39 @@ function tFaceoff(T) {
     '<div class="lbl" style="margin:18px 0 8px">Per person, by category</div>' + tButterfly(a, b) + '</section>';
 }
 function tTimeline(T) {
-  const W = 360, H = 230, x0 = 50, x1 = 335, ts = T.map((t) => Date.parse(t.start)), t0 = Math.min(...ts) - 45 * DAYMS, t1 = Math.max(...ts) + 45 * DAYMS;
-  const X = (d) => x0 + 34 + (x1 - x0 - 68) * (Date.parse(d) - t0) / Math.max(1, t1 - t0), mx = Math.max(...T.map((t) => t.phd)), Y = (v) => 190 - 140 * v / mx, mt = Math.max(...T.map((z) => z.total)), R = (t) => 10 + 26 * Math.sqrt(t.total / mt);
-  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Trips over time: higher means pricier per person per day, bigger means more spent in total">';
-  [0.5, 1].forEach((f) => { const y = Y(mx * f); s += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + y + '" y2="' + y + '" stroke="#2B2621" stroke-dasharray="3 4"/><text x="' + (x0 - 6) + '" y="' + (y + 4) + '" text-anchor="end" fill="#8F8676" font-size="10.5">' + kk(mx * f) + '</text>'; });
-  s += '<text x="0" y="12" fill="#8F8676" font-size="10.5">per head per day</text><line x1="' + x0 + '" x2="' + x1 + '" y1="196" y2="196" stroke="#3D352C"/>';
-  const y0 = new Date(t0).getFullYear(), y1 = new Date(t1).getFullYear();
-  for (let y = y0; y <= y1; y++) ['01', '07'].forEach((m) => { const d = y + '-' + m + '-01', tt = Date.parse(d); if (tt >= t0 && tt <= t1) s += '<text x="' + X(d).toFixed(1) + '" y="214" text-anchor="middle" fill="#8F8676" font-size="10.5">' + (m === '01' ? 'Jan ' : 'Jul ') + y + '</text>'; });
+  // Time runs left to right on a real date scale; each trip's month sits under the axis.
+  const W = 360, x0 = 40, x1 = 352, AX = 196, ts = T.map((t) => Date.parse(t.start));
+  const lo = Math.min(...ts), hi = Math.max(...ts), pad = Math.max(40 * DAYMS, (hi - lo) * 0.08), t0 = lo - pad, t1 = hi + pad;
+  const mt = Math.max(...T.map((z) => z.total)), R = (t) => 9 + 15 * Math.sqrt(t.total / mt);
+  const X = (d) => x0 + 26 + (x1 - x0 - 52) * (Date.parse(d) - t0) / Math.max(1, t1 - t0);
+  const mx = Math.max(...T.map((t) => t.phd)) * 1.08, Y = (v) => AX - 26 - 128 * v / mx;
+  // stagger the month labels when two trips sit close together
+  const rowOf = [], last = [-1e9, -1e9]; T.map((t, i) => [X(t.start), i]).sort((a, b) => a[0] - b[0]).forEach(([x, i]) => { const r = x - last[0] >= 58 ? 0 : x - last[1] >= 58 ? 1 : 0; rowOf[i] = r; last[r] = x; });
+  const rows = Math.max(1, ...rowOf.map((r) => r + 1)), H = AX + 14 + rows * 30;
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Trips over time: left to right by date, higher means pricier per person per day, bigger means more spent in total">';
+  s += '<text x="0" y="12" fill="#8F8676" font-size="10.5">per head per day</text>';
+  [0.5, 1].forEach((f) => { const v = mx / 1.08 * f, y = Y(v); s += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="#2B2621" stroke-dasharray="3 4"/><text x="' + (x0 - 5) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" fill="#8F8676" font-size="10">' + kk(v) + '</text>'; });
+  s += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + AX + '" y2="' + AX + '" stroke="#5C544A"/>';
+  // month ticks: every month small, every quarter taller, January with its year
+  const d0 = new Date(t0), d1 = new Date(t1);
+  for (let y = d0.getFullYear(), m = d0.getMonth() + 1; y < d1.getFullYear() || (y === d1.getFullYear() && m <= d1.getMonth()); m++) {
+    if (m > 11) { m = 0; y++; }
+    const ds = y + '-' + String(m + 1).padStart(2, '0') + '-01', tt = Date.parse(ds); if (tt < t0 || tt > t1) continue;
+    const x = X(ds).toFixed(1), q = m % 3 === 0;
+    s += '<line x1="' + x + '" x2="' + x + '" y1="' + AX + '" y2="' + (AX + (m === 0 ? 7 : q ? 5 : 3)) + '" stroke="' + (m === 0 ? '#B8AE9C' : '#5C544A') + '"/>';
+    if (m === 0) s += '<line x1="' + x + '" x2="' + x + '" y1="24" y2="' + AX + '" stroke="#2B2621"/><text x="' + (+x + 3) + '" y="24" fill="#8F8676" font-size="10">' + y + '</text>';
+  }
   let path = ''; T.forEach((t, i) => { path += (i ? 'L' : 'M') + X(t.start).toFixed(1) + ' ' + Y(t.phd).toFixed(1); });
   s += '<path d="' + path + '" fill="none" stroke="#FFB02066" stroke-width="2" stroke-dasharray="2 5"/>';
-  T.forEach((t, i) => { const on = S.tsel < 0 || S.tsel === i, cx = X(t.start).toFixed(1), cy = Y(t.phd); s += '<g data-tb="' + i + '" style="cursor:pointer" opacity="' + (on ? 1 : .35) + '"><circle cx="' + cx + '" cy="' + cy.toFixed(1) + '" r="' + Math.max(R(t), 20).toFixed(1) + '" fill="transparent"/><circle cx="' + cx + '" cy="' + cy.toFixed(1) + '" r="' + R(t).toFixed(1) + '" fill="' + t.col + '33" stroke="' + t.col + '" stroke-width="2"><title>' + esc(t.name) + ' ' + inr(t.phd) + ' a head a day</title></circle><text x="' + cx + '" y="' + (cy + 4).toFixed(1) + '" text-anchor="middle" fill="#F7F1E6" font-size="11" font-weight="700">' + kk(t.total) + '</text><text x="' + cx + '" y="' + (cy + R(t) + 13).toFixed(1) + '" text-anchor="middle" fill="#E9E1D2" font-size="11" font-weight="600">' + esc(t.short) + '</text></g>'; });
+  T.forEach((t, i) => {
+    const on = S.tsel < 0 || S.tsel === i, cx = X(t.start), cy = Y(t.phd), r = R(t), ly = AX + 16 + rowOf[i] * 30, mo = String(t.start).split('-'), when = mo.length === 3 ? MON[+mo[1] - 1] + ' ' + mo[0] : '';
+    const ax = Math.min(x1 - 24, Math.max(x0 + 24, cx)).toFixed(1);
+    s += '<g data-tb="' + i + '" style="cursor:pointer" opacity="' + (on ? 1 : .35) + '">';
+    s += '<line x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y1="' + (cy + r).toFixed(1) + '" y2="' + AX + '" stroke="' + t.col + '" stroke-opacity=".55" stroke-dasharray="2 3"/><circle cx="' + cx.toFixed(1) + '" cy="' + AX + '" r="3" fill="' + t.col + '"/>';
+    s += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + Math.max(r, 22).toFixed(1) + '" fill="transparent"/><circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + t.col + '2E" stroke="' + t.col + '" stroke-width="2"><title>' + esc(t.name) + ', ' + when + ': ' + inr(t.phd) + ' a head a day, ' + inr(t.total) + ' in all</title></circle>';
+    s += r >= 17 ? '<text x="' + cx.toFixed(1) + '" y="' + (cy + 4).toFixed(1) + '" text-anchor="middle" fill="#F7F1E6" font-size="10.5" font-weight="700">' + kk(t.total) + '</text>' : '<text x="' + cx.toFixed(1) + '" y="' + (cy - r - 4).toFixed(1) + '" text-anchor="middle" fill="#F7F1E6" font-size="10" font-weight="700">' + kk(t.total) + '</text>';
+    s += '<text x="' + ax + '" y="' + ly + '" text-anchor="middle" fill="' + t.col + '" font-size="11" font-weight="700">' + when + '</text><text x="' + ax + '" y="' + (ly + 13) + '" text-anchor="middle" fill="#E3D8C4" font-size="10.5">' + esc(t.short) + '</text></g>';
+  });
   return s + '</svg>';
 }
 function tMix(T) {
@@ -606,7 +723,7 @@ function tFriends(T) {
 function tGrid(T, F) {
   if (!S.twho || !F.cnt[S.twho]) S.twho = F.cnt[S.data.me.id] ? S.data.me.id : F.ids[0];
   const mx = Math.max(1, ...T.flatMap((t) => F.ids.map((p) => t.share[p] || 0)));
-  let h = '<div class="tgrid" style="grid-template-columns:minmax(78px,1.2fr) repeat(' + T.length + ',1fr)">';
+  let h = '<div class="tgrid" style="grid-template-columns:minmax(64px,1.1fr) repeat(' + T.length + ',minmax(0,1fr))">';
   h += '<div></div>' + T.map((t, i) => '<div style="text-align:center;color:' + (S.tsel < 0 || S.tsel === i ? t.col : '#5c544a') + ';font-weight:700;font-size:12px">' + esc(t.short.split(' ')[0]) + '</div>').join('');
   F.ids.forEach((p) => {
     const on1 = S.twho === p;
@@ -629,7 +746,7 @@ function vTrips() {
   const sw = '<div class="tsw" role="tablist"><button role="tab" data-tv="tickets" class="' + (S.tv === 'tickets' ? 'on' : '') + '">Tickets</button><button role="tab" data-tv="timeline" class="' + (S.tv === 'timeline' ? 'on' : '') + '">Timeline</button></div>';
   if (S.tv === 'timeline') {
     const s = S.tsel >= 0 ? T[S.tsel] : null, F = tFriends(T);
-    return sw + '<div class="row"><section class="panel"><div class="ph"><h2>All trips on one line</h2><span class="lbl">higher = pricier a day \u00b7 bigger = more spent</span></div>' + tTimeline(T) +
+    return sw + '<div class="row"><section class="panel"><div class="ph"><h2>Trips over time</h2><span class="lbl">left to right by date \u00b7 higher = pricier a day \u00b7 bigger = more spent</span></div>' + tTimeline(T) +
       (s ? '<div class="lockn" style="margin-top:6px">' + (s.archived ? '\ud83d\udd12 ' : '') + '<span><b>' + esc(s.name) + '</b> \u00b7 ' + s.days + ' days \u00b7 ' + s.n + ' friends \u00b7 ' + inr(s.phd) + ' a head a day. Biggest bill: ' + esc(s.top) + ' (' + kk(s.topAmt) + '). <button class="btn ghost" data-topen="' + esc(s.id) + '" style="min-height:36px;margin-top:6px">Open its charts</button></span></div>' : '<p class="mute" style="font-size:13px;margin:6px 0 0">Tap a bubble to focus one trip.</p>') + '</section>' +
       '<section class="panel"><div class="ph"><h2>Where the money went</h2></div>' + tMix(T) + '</section></div>' +
       '<section class="panel" style="margin-top:16px"><div class="ph"><h2>Each friend\u2019s share, trip by trip</h2><span class="lbl">' + F.ids.length + ' friends \u00b7 tap a name</span></div>' + tGrid(T, F) + tWho(T, F) + '</section>' +
@@ -693,7 +810,7 @@ function fbEdit(id) {
 
 /* ---------- modals ---------- */
 function openModal(html) { $('modal').innerHTML = '<div class="modal" id="mbg"><div class="sheet" role="dialog" aria-modal="true">' + html + '</div></div>'; const f = $('modal').querySelector('input,select,button'); if (f) f.focus(); }
-function closeModal() { $('modal').innerHTML = ''; }
+function closeModal() { $('modal').innerHTML = ''; flushPending(); }
 function showExpense(id) {
   const e = S.data.allExpenses.find((x) => x.id === id); if (!e) return; const D = S.D;
   const H = changes((S.data.history || []).filter((h) => h.kind === 'expense' && h.item === id));
