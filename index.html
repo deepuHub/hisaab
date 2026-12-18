@@ -157,6 +157,7 @@ svg{max-width:100%}
 #botnav button svg{width:22px;height:22px;flex:none}
 #botnav button.on{background:rgba(255,176,32,.12);color:var(--cy);font-weight:600}
 .fab{bottom:calc(24px + env(safe-area-inset-bottom))}
+.rpk{margin-top:2px}.rpb{width:100%;justify-content:flex-start;gap:10px;min-height:52px;border-style:dashed;cursor:pointer}.rpb .mute{margin-left:auto;font-size:12.5px}.rpf{display:flex;align-items:center;gap:10px;border:1px solid rgba(255,176,32,.45);border-radius:12px;padding:8px 8px 8px 12px;background:rgba(255,176,32,.06)}.rpn{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;color:var(--ink)}.rpn small{display:block;color:var(--mute);font-size:12px}.rpf .btn{min-height:40px;flex:none}
 </style>
 </head>
 <body>
@@ -853,7 +854,7 @@ function showExpense(id) {
 let F = null;
 function editExpense(id) {
   const e = id ? S.data.expenses.find((x) => x.id === id) : null, D = S.D, me = S.data.me.id;
-  F = e ? { id: e.id, title: e.title, amount: e.amount, date: e.date, cat: e.cat, method: e.method || 'upi', note: e.note || '', payer: Object.keys(e.paid).length === 1 ? Object.keys(e.paid)[0] : '__multi', paid: Object.assign({}, e.paid), inc: D.ids.filter((p) => e.share[p]), mode: 'exact', exact: Object.assign({}, e.share) }
+  F = e ? { id: e.id, title: e.title, amount: e.amount, date: e.date, cat: e.cat, method: e.method || 'upi', note: e.note || '', payer: Object.keys(e.paid).length === 1 ? Object.keys(e.paid)[0] : '__multi', paid: Object.assign({}, e.paid), inc: D.ids.filter((p) => e.share[p]), mode: 'exact', exact: Object.assign({}, e.share), hasRc: !!e.receipt }
         : { id: '', title: '', amount: '', date: today(), cat: 'Food', method: 'upi', note: '', payer: me, paid: {}, inc: D.ids.slice(), mode: 'equal', exact: {} };
   if (e) { const eq = splitEqual(e.amount, F.inc); if (F.inc.every((p) => Math.abs(eq[p] - e.share[p]) < 0.011)) F.mode = 'equal'; }
   drawForm();
@@ -874,8 +875,29 @@ function drawForm(err) {
     '<div class="f" style="font-size:13px;color:var(--mute)">Split between<div class="seg" style="margin-top:6px"><button data-mode="equal" class="' + (F.mode === 'equal' ? 'on' : '') + '">Equally</button><button data-mode="exact" class="' + (F.mode === 'exact' ? 'on' : '') + '">Exact amounts</button></div></div>' +
     '<div style="display:flex;gap:8px"><button class="btn ghost" data-all="1">Everyone</button><button class="btn ghost" data-all="0">No one</button></div>' + rows +
     (F.mode === 'exact' ? '<div class="ph" style="margin:0"><span class="lbl">Shares add up to</span><span class="num" style="color:' + (Math.abs(exSum - amt) < 0.011 ? '#FFB020' : '#FF4D6D') + '">' + inr(exSum, true) + ' of ' + inr(amt, true) + '</span></div>' : '') +
-    '<label class="f">Note<input id="f_note" value="' + esc(F.note) + '" maxlength="300"></label>' + (err ? '<p class="err" style="margin:0">' + esc(err) + '</p>' : '') +
+    '<label class="f">Note<input id="f_note" value="' + esc(F.note) + '" maxlength="300"></label>' +
+    '<div class="f rpk">' + (F.rc ? '<div class="rpf"><span class="rpi">\ud83d\udcce</span><span class="rpn">' + esc(F.rc.name) + '<small>' + F.rc.kb + ' KB \u00b7 saved with the expense</small></span><button class="btn ghost" id="f_rcx">Remove</button></div>'
+      : '<label class="btn rpb">\ud83d\udcce ' + (F.hasRc ? 'Replace receipt' : 'Attach receipt') + '<span class="mute">photo or PDF</span><input type="file" accept="image/*,application/pdf" id="f_file" class="hidden"></label>') + '</div>' + (err ? '<p class="err" style="margin:0">' + esc(err) + '</p>' : '') +
     '<button class="btn pri" id="f_save">' + (F.id ? 'Save changes' : 'Add expense') + '</button>', true);
+}
+/* Phone photos are big: redraw images at most 1800px wide as JPEG so they upload fast and stay under 4 MB. */
+async function prepFile(file) {
+  if (file.type === 'application/pdf') {
+    if (file.size > 4 * 1024 * 1024) throw new Error('That PDF is over 4 MB');
+    const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
+    return { mime: 'application/pdf', data: data, name: file.name || 'receipt.pdf', kb: Math.round(file.size / 1024) };
+  }
+  if (!/^image\//.test(file.type)) throw new Error('Pick a photo or a PDF');
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('This photo type can\u2019t be read here. Try a JPEG or a screenshot.')); i.src = url; });
+    const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const durl = c.toDataURL('image/jpeg', 0.82), data = durl.split(',')[1];
+    if (data.length * 0.75 > 4 * 1024 * 1024) throw new Error('That photo is still over 4 MB');
+    return { mime: 'image/jpeg', data: data, name: (file.name || 'receipt').replace(/\.[^.]+$/, '') + '.jpg', kb: Math.round(data.length * 0.75 / 1024) };
+  } finally { URL.revokeObjectURL(url); }
 }
 function readForm() {
   F.title = $('f_title').value; F.amount = $('f_amt').value; F.date = $('f_date').value; F.cat = $('f_cat').value; F.method = $('f_method').value; F.note = $('f_note').value; F.payer = $('f_payer').value;
@@ -894,7 +916,12 @@ async function saveForm() {
   if (F.payer === '__multi') { S.D.ids.forEach((p) => { const v = r2(parseFloat(F.paid[p]) || 0); if (v) paid[p] = v; }); if (Math.abs(Object.values(paid).reduce((a, b) => a + b, 0) - amt) > 0.011) return drawForm('What each person paid needs to add up to ' + inr(amt, true) + '.'); }
   else paid[F.payer] = amt;
   $('f_save').disabled = true;
-  try { await api('saveExpense', { expense: { id: F.id || '', trip: S.data.trip.id, title: F.title.trim(), amount: amt, date: F.date, cat: F.cat, method: F.method, note: F.note, paid: paid, share: share } }); closeModal(); toast(F.id ? 'Saved' : 'Added'); await boot(); }
+  try {
+    const r = await api('saveExpense', { expense: { id: F.id || '', trip: S.data.trip.id, title: F.title.trim(), amount: amt, date: F.date, cat: F.cat, method: F.method, note: F.note, paid: paid, share: share } });
+    const rc = F.rc, eid = (r && r.id) || F.id;
+    if (rc && eid) { toast('Saving the receipt'); try { await api('uploadReceipt', { id: eid, mime: rc.mime, data: rc.data }); } catch (x) { closeModal(); toast('Expense saved, but the receipt didn\u2019t upload: ' + x.message); await boot(); return; } }
+    closeModal(); toast((F.id ? 'Saved' : 'Added') + (rc ? ' with receipt' : '')); await boot();
+  }
   catch (e) { drawForm(e.message); }
 }
 
@@ -1027,6 +1054,7 @@ document.addEventListener('click', async (ev) => {
   if (ds.close !== undefined) return closeModal();
   if (t.id === 'showdel') { S.showDel = !S.showDel; return render(); }
   if (t.id === 'fab') return editExpense(null);
+  if (t.id === 'f_rcx') { readForm(); F.rc = null; return drawForm(); }
   if (t.id === 'signOut') return signOut();
   if (ds.edit) return editExpense(ds.edit);
   if (ds.mode) { readForm(); if (ds.mode === 'exact' && F.mode !== 'exact') { const eq = splitEqual(parseFloat(F.amount) || 0, F.inc); F.exact = Object.assign({}, eq); } F.mode = ds.mode; return drawForm(); }
@@ -1060,11 +1088,15 @@ document.addEventListener('change', async (ev) => {
   if (t.id === 'tripPick') { S.sel = null; boot(t.value); }
   if (t.dataset.inc) { readForm(); const p = t.dataset.inc; F.inc = t.checked ? S.D.ids.filter((x) => F.inc.includes(x) || x === p) : F.inc.filter((x) => x !== p); drawForm(); }
   if (t.id === 'f_payer') { readForm(); drawForm(); }
+  if (t.id === 'f_file') {
+    const file = t.files[0]; if (!file) return;
+    readForm();
+    try { F.rc = await prepFile(file); } catch (x) { toast(x.message); }
+    return drawForm();
+  }
   if (t.dataset.up) {
     const file = t.files[0]; if (!file) return;
-    if (file.size > 4 * 1024 * 1024) return toast('That file is over 4 MB');
-    const data = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.readAsDataURL(file); });
-    try { toast('Uploading'); await api('uploadReceipt', { id: t.dataset.up, mime: file.type, data: data }); toast('Receipt saved'); await boot(); showExpense(t.dataset.up); } catch (e) { toast(e.message); }
+    try { const rc = await prepFile(file); toast('Uploading'); await api('uploadReceipt', { id: t.dataset.up, mime: rc.mime, data: rc.data }); toast('Receipt saved'); await boot(); showExpense(t.dataset.up); } catch (e) { toast(e.message); }
   }
 });
 
