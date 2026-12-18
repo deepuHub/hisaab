@@ -718,7 +718,7 @@ function render(){
   const dn = ROWS.filter(r => r.status === 'done').length, rv = ROWS.filter(r => r.status === 'review').length;
   $('mtn').innerHTML = summit();
   $('sum-n').textContent = `${dn}/${ROWS.length} done`;
-  const days = Math.max(0, Math.ceil((DEADLINE - Date.now()) / 864e5));
+  const days = Math.max(0, Math.floor((DEADLINE - Date.now()) / 864e5));
   $('mstats').innerHTML = `<div><b>${days}</b><span class="lbl">days to summit</span></div><div><b>${dn}/${ROWS.length}</b><span class="lbl">steps climbed</span></div><div><b style="color:var(--am)">${rv}</b><span class="lbl">proof waiting</span></div>`;
   $('orb').innerHTML = orbit();
   const sx = $('strip').scrollLeft; $('strip').innerHTML = strip(); $('strip').scrollLeft = sx;
