@@ -411,7 +411,7 @@ const isArch = () => !!(S.data && S.data.trip && /archiv/i.test(String(S.data.tr
 const canRole = () => S.data && (S.data.me.role === 'editor' || S.data.me.role === 'admin');
 const canEdit = () => canRole() && !isArch();
 function setDrawer(open) { const d = $('drawer'); if (!d) return; d.classList.toggle('open', open); d.setAttribute('aria-hidden', open ? 'false' : 'true'); $('drawerBg').classList.toggle('hidden', !open); $('burger').setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) { const on = d.querySelector('button.on') || d.querySelector('button'); if (on) on.focus({ preventScroll: true }); } }
-function go(v) { setDrawer(false); S.view = v; if (S.pending) { flushPending(); } else { renderShell(); render(); } window.scrollTo({ top: 0 }); }
+function go(v) { if (v === 'goals' || v === 'gifts') { location.href = v + '.html'; return; } setDrawer(false); S.view = v; if (S.pending) { flushPending(); } else { renderShell(); render(); } window.scrollTo({ top: 0 }); }
 function render() { const f = { trips: vTrips, deck: vDeck, ledger: vLedger, shares: vShares, story: vStory, settle: vSettle, feedback: vFeedback, activity: vActivity, goals: vGoals, gifts: vGifts }[S.view]; $('view').innerHTML = f(); }
 
 /* ---------- charts ---------- */

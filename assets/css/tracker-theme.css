@@ -1,0 +1,161 @@
+/* ══════════════════════════════════════════════════════════════════
+   deepu-life — shared tracker theme
+   Single source of truth for index.html, todo.html, quotes.html.
+   Covers: reset, design tokens, base body styles, and the site nav.
+   Anything page-specific (hero, tabs, task list, quote cards, …)
+   stays local to that page's own <style> block.
+═══════════════════════════════════════════════════════════════════ */
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  /* surfaces */
+  --bg:#0a0f0d;--surface:#111a15;--surface2:#162019;--border:#243020;
+  --text:#e8ede9;--muted:#6b7d6e;--muted2:#3d5244;
+
+  /* activity accents (Run / Read / Grow / Cycle / Gift) */
+  --run:#c8f04a;--run-dim:#2a3a0e;
+  --read:#f0a83c;--read-dim:#3a2808;
+  --grow:#4acfa8;--grow-dim:#0a2e26;
+  --cycle:#a78bfa;--cycle-dim:#1e1535;
+  --plan:#f0c94a;--plan-dim:#3a3008;
+  --gift:#f06a9c;--gift-dim:#3a0f22;
+
+  /* semantic aliases — used by todo.html's priority/status colors */
+  --accent:var(--run);--accent-dim:var(--run-dim);
+  --warning:var(--read);--warning-dim:var(--read-dim);
+  --success:var(--grow);--success-dim:var(--grow-dim);
+  --danger:#ef4444;--danger-dim:#2e0a0a;
+  --info:#8888ff;--info-dim:#1a1a2a;
+
+  /* layout */
+  --pad:clamp(1rem,5vw,4rem);--nav-h:60px;--side-w:232px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px);
+  --safe-r:env(safe-area-inset-right,0px);
+}
+@media(max-width:480px){:root{--nav-h:56px}}
+
+/* ═══ LIGHT MODE — toggled via data-theme on <html>, same convention
+   2026_school.html already uses. Dark stays the default look. ═══ */
+:root[data-theme="light"]{
+  --bg:#f7f8f5;--surface:#ffffff;--surface2:#eef1ea;--border:#dde2d5;
+  --text:#14201a;--muted:#5c6b5e;--muted2:#93a091;
+
+  --run:#5c8a1a;--run-dim:#e3f0c8;
+  --read:#b5720f;--read-dim:#fbe8cf;
+  --grow:#1f9174;--grow-dim:#d7f2ea;
+  --cycle:#7458d1;--cycle-dim:#ece5fb;
+  --plan:#a67d0a;--plan-dim:#f7ecc9;
+  --gift:#c2346c;--gift-dim:#fbdfe9;
+
+  --accent:var(--run);--accent-dim:var(--run-dim);
+  --warning:var(--read);--warning-dim:var(--read-dim);
+  --success:var(--grow);--success-dim:var(--grow-dim);
+  --danger:#c53030;--danger-dim:#fbdede;
+  --info:#5548b8;--info-dim:#e7e4f9;
+}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Epilogue',sans-serif;font-weight:300;
+  min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  transition:background 0.2s,color 0.2s;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:0.04;
+}
+
+/* ═══ NAV — identical shell on every tracker page ═══ */
+deepu-nav{display:contents}
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:300;height:var(--nav-h);
+  display:flex;justify-content:space-between;align-items:center;
+  padding:0 calc(var(--pad) + var(--safe-r)) 0 calc(var(--pad) + var(--safe-l));
+  background:color-mix(in srgb, var(--bg) 94%, transparent);border-bottom:1px solid var(--border);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  transition:background 0.2s;
+}
+.nav-right{display:flex;align-items:center;gap:0.5rem;flex-shrink:0}
+.theme-toggle{
+  width:34px;height:34px;flex-shrink:0;border-radius:50%;
+  border:1px solid var(--border);background:transparent;color:var(--muted);
+  cursor:pointer;font-size:0.95rem;display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;-webkit-tap-highlight-color:transparent;
+}
+.theme-toggle:hover{border-color:var(--run);color:var(--run)}
+.nav-logo{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(0.9rem,3vw,1.15rem);color:var(--text);text-decoration:none;flex-shrink:0}
+.nav-logo span{color:var(--run)}
+.nav-pills{display:flex;gap:0.3rem;overflow-x:auto;scrollbar-width:none;padding:0.2rem 0 0.2rem 0.5rem;align-items:center}
+.nav-pills::-webkit-scrollbar{display:none}
+.nav-pill{
+  padding:0.38rem 0.85rem;border-radius:999px;font-size:clamp(0.68rem,2vw,0.78rem);
+  font-weight:500;letter-spacing:0.03em;border:1px solid var(--border);
+  color:var(--muted);background:transparent;cursor:pointer;white-space:nowrap;
+  min-height:36px;display:inline-flex;align-items:center;gap:0.3rem;
+  font-family:'Epilogue',sans-serif;text-decoration:none;transition:all 0.2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.nav-pill:hover{border-color:var(--muted);color:var(--text)}
+.nav-pill.active,.nav-pill[aria-current="page"]{background:var(--run-dim);border-color:var(--run);color:var(--run)}
+
+/* ═══ MOBILE NAV — hamburger + drawer replaces the pill row below the breakpoint ═══ */
+.nav-toggle{
+  display:none;width:36px;height:36px;flex-shrink:0;border-radius:8px;
+  border:1px solid var(--border);background:transparent;color:var(--text);
+  cursor:pointer;font-size:1.1rem;align-items:center;justify-content:center;
+  transition:all 0.2s;-webkit-tap-highlight-color:transparent;
+}
+.nav-toggle:hover{border-color:var(--run);color:var(--run)}
+.nav-drawer-backdrop{position:fixed;inset:0;z-index:298;background:rgba(0,0,0,0.3);opacity:0;pointer-events:none;transition:opacity 0.2s}
+.nav-drawer-backdrop.open{opacity:1;pointer-events:auto}
+.nav-drawer{
+  display:none;position:fixed;top:var(--nav-h);left:0;right:0;z-index:299;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  max-height:0;overflow:hidden;transition:max-height 0.25s ease;
+  box-shadow:0 12px 24px rgba(0,0,0,0.25);
+}
+.nav-drawer.open{max-height:80vh;overflow-y:auto}
+.nav-drawer-inner{padding:1rem calc(var(--pad) + var(--safe-r)) 1.25rem calc(var(--pad) + var(--safe-l))}
+.nav-drawer-group{margin-bottom:1rem}
+.nav-drawer-group:last-child{margin-bottom:0}
+.nav-drawer-label{font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:0.5rem}
+.nav-drawer-list{display:flex;flex-direction:column;gap:0.35rem}
+.nav-drawer .nav-pill{width:100%;justify-content:flex-start}
+
+@media(max-width:860px){
+  .nav-pills{display:none}
+  .nav-toggle{display:flex}
+  .nav-drawer{display:block}
+}
+
+/* ═══ DESKTOP SIDEBAR — replaces the pill row above the breakpoint.
+   Same Public/Private groups as the mobile drawer (reused verbatim by
+   nav.js), just docked permanently on the left instead of a row of
+   chips that only ever grows and eventually wraps/scrolls. ═══ */
+.nav-sidebar{
+  display:none;position:fixed;top:var(--nav-h);left:0;bottom:0;width:var(--side-w);
+  overflow-y:auto;border-right:1px solid var(--border);background:var(--bg);
+  padding:1.5rem calc(1.1rem + var(--safe-l)) 2rem calc(1.4rem + var(--safe-l));
+  z-index:250;
+}
+.nav-sidebar .nav-drawer-group{margin-bottom:1.6rem}
+.nav-sidebar .nav-drawer-label{padding:0 0.2rem}
+.nav-sidebar .nav-pill{width:100%;justify-content:flex-start;border-color:transparent;background:transparent}
+.nav-sidebar .nav-pill:hover{background:var(--surface)}
+.nav-sidebar .nav-pill.active,.nav-sidebar .nav-pill[aria-current="page"]{background:var(--run-dim);border-color:transparent}
+
+@media(min-width:861px){
+  .nav-pills{display:none}
+  .nav-sidebar{display:block}
+  body{margin-left:var(--side-w)}
+}
+
+/* ═══ STATUS BADGES — shared by Cycle rides, the Half Marathon plan, etc. ═══ */
+.badge{display:inline-block;padding:0.18rem 0.55rem;border-radius:999px;font-size:0.67rem;font-weight:500;letter-spacing:0.04em;white-space:nowrap}
+.b-run{background:var(--run-dim);color:var(--run)}.b-read{background:var(--read-dim);color:var(--read)}.b-grow{background:var(--grow-dim);color:var(--grow)}.b-gift{background:var(--gift-dim);color:var(--gift)}
+.b-done{background:var(--success-dim);color:var(--success)}.b-prog{background:var(--warning-dim);color:var(--warning)}.b-plan{background:var(--info-dim);color:var(--info)}
+.b-fail{background:var(--danger-dim);color:var(--danger)}.b-neu{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
