@@ -405,6 +405,7 @@ function renderShell() {
   const nb = ([k, l]) => '<button data-v="' + k + '" class="' + (S.view === k ? 'on' : '') + '" aria-label="' + l + '"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[k] + '</svg><span>' + l + '</span></button>';
   $('botnav').innerHTML = VIEWS.map(nb).join('') + '<div class="dsec lbl">Friends</div>' + xviews().map(nb).join('');
   $('fab').classList.toggle('hidden', !canEdit() || isX(S.view));
+  document.querySelector('header.top > div').classList.toggle('hidden', isX(S.view)); if (isX(S.view)) pick.classList.add('hidden');
 }
 const isArch = () => !!(S.data && S.data.trip && /archiv/i.test(String(S.data.trip.status || '')));
 const canRole = () => S.data && (S.data.me.role === 'editor' || S.data.me.role === 'admin');
