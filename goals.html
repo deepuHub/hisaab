@@ -67,7 +67,7 @@ button,input,select{font:inherit;color:inherit}
 /* layout */
 .lay{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"cd orb" "sum orb" "sum med" "strip strip" "board rail"}
 .a-cd{grid-area:cd}.a-sum{grid-area:sum}.a-orb{grid-area:orb}.a-med{grid-area:med}.a-strip{grid-area:strip}.a-board{grid-area:board;min-width:0}.a-rail{grid-area:rail;display:flex;flex-direction:column;gap:12px;min-width:0}
-@media(max-width:899px){.lay{grid-template-columns:minmax(0,1fr);grid-template-areas:"cd" "sum" "strip" "board" "med" "rail" "orb"}}
+@media(max-width:899px){.lay{grid-template-columns:minmax(0,1fr);grid-template-areas:"cd" "sum" "orb" "strip" "board" "med" "rail"}}
 /* summit */
 .mtn{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,#1c1712 0%,#14110e 70%)}
 .mtn svg{display:block;width:100%;height:auto}
