@@ -188,6 +188,20 @@
   .md-btns{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;width:100%}
   .md-btns .btn{min-height:44px;flex:1 1 30%}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  /* proof and review */
+  .rv-pill{display:inline-block;margin-left:.4rem;padding:.05rem .45rem;border-radius:99px;background:#3a2c0c;color:#f7c76b;font:600 .68rem 'Inter',sans-serif;letter-spacing:.02em;text-decoration:none;vertical-align:middle;white-space:nowrap}
+  :root[data-theme="light"] .rv-pill{background:#fbefd2;color:#8a5a00}
+  .goal.review .box,.lrow.review .box{border-color:#f7c76b;border-style:dashed}
+  .rv-bar{border:1px solid #6b5520;background:var(--surface);border-radius:18px;padding:.8rem .8rem .5rem;display:flex;flex-direction:column;gap:.45rem}
+  .rv-bar h2{margin:0;font:600 .95rem 'Space Grotesk',sans-serif}
+  .gd .md-goal{font-size:1.05rem;overflow-wrap:anywhere}
+  .gd-file{display:flex;flex-direction:column;align-items:center;gap:.2rem;width:100%;box-sizing:border-box;padding:.7rem;border:1px dashed var(--border2);border-radius:14px;cursor:pointer;color:var(--text);font-size:.9rem}
+  .gd-file small{color:var(--muted);font-size:.75rem}
+  .gd-view{width:100%}
+  .gd-view img{width:100%;height:auto;max-height:50vh;object-fit:contain;border-radius:12px;border:1px solid var(--border)}
+  .gd-note{width:100%;box-sizing:border-box;min-height:44px;padding:0 .8rem;background:var(--surface2);border:1px solid var(--border2);border-radius:12px;color:var(--text);font:inherit;font-size:.9rem}
+  .gd-back{font-size:.82rem;color:#f7c76b;background:#2a2109;border-radius:10px;padding:.45rem .6rem;width:100%;box-sizing:border-box}
+  :root[data-theme="light"] .gd-back{background:#fbefd2;color:#6b4600}
 </style>
 </head>
 <body>
@@ -256,6 +270,10 @@
     </div>
     <div class="md-msg" id="md-msg" role="status"></div>
   </div>
+</div>
+
+<div class="md-back" id="gd" hidden>
+  <div class="md gd" role="dialog" aria-modal="true" aria-labelledby="gd-title" id="gd-box"></div>
 </div>
 
 <script src="https://accounts.google.com/gsi/client"></script>
@@ -337,7 +355,8 @@ async function onSignedIn(){
 function take(d){
   GL = d; IS_ADMIN = !!d.all;
   ROWS = (d.goals || []).map(g => ({ id: g.id, pid: g.pid, person: g.person, goal: g.goal,
-    done: !!g.done, doneOn: g.doneOn || '', row: 0 })).filter(r => r.person && r.goal);
+    done: !!g.done, status: g.status || (g.done ? 'done' : 'open'), proof: !!g.proof, note: g.note || '',
+    doneOn: g.doneOn || '', row: 0 })).filter(r => r.person && r.goal);
 }
 async function load(){ take(await HA.call('goals')); }
 
@@ -370,13 +389,14 @@ function render(){
 
   document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === view)));
   $('new-friend').hidden = view !== 'cards' || !IS_ADMIN;
-  if (view === 'list'){ $('people').innerHTML = renderList(); return; }
-  if (view === 'board'){ $('people').innerHTML = renderBoard(); return; }
-  if (view === 'race'){ $('people').innerHTML = renderRace(); return; }
-  if (view === 'deck'){ $('people').innerHTML = renderDeck(); return; }
-  if (view === 'medals'){ $('people').innerHTML = renderMedals(); return; }
+  const rb = reviewBar();
+  if (view === 'list'){ $('people').innerHTML = rb + renderList(); return; }
+  if (view === 'board'){ $('people').innerHTML = rb + renderBoard(); return; }
+  if (view === 'race'){ $('people').innerHTML = rb + renderRace(); return; }
+  if (view === 'deck'){ $('people').innerHTML = rb + renderDeck(); return; }
+  if (view === 'medals'){ $('people').innerHTML = rb + renderMedals(); return; }
 
-  $('people').innerHTML = people().map(([name, goals], pi) => {
+  $('people').innerHTML = rb + people().map(([name, goals], pi) => {
     const d = goals.filter(g => g.done).length;
     const p = goals.length ? Math.round(d * 100 / goals.length) : 0;
     const isOpen = openPerson === name;
@@ -387,9 +407,9 @@ function render(){
         <button class="btn" type="submit">Save</button>
         <button class="btn ghost" type="button" data-act="cancel">Cancel</button>
       </form>` : `
-      <div class="goal${g.done ? ' done' : ''}">
+      <div class="goal${g.done ? ' done' : ''}${g.status === 'review' ? ' review' : ''}">
         <button class="g-main" type="button" data-act="toggle" data-id="${esc(g.id)}" aria-pressed="${g.done}">
-          <span class="box">${CHECK}</span><span class="g-text">${esc(g.goal)}</span>
+          <span class="box">${CHECK}</span><span class="g-text">${esc(g.goal)}${g.status === 'review' ? '<span class="rv-pill">Under review</span>' : ''}</span>
         </button>
         <button class="icon-btn" type="button" data-act="edit" data-id="${esc(g.id)}" aria-label="Edit goal">${PEN}</button>
         <button class="icon-btn del" type="button" data-act="delete" data-id="${esc(g.id)}" aria-label="Delete goal">${BIN}</button>
@@ -430,8 +450,8 @@ function chipRow(act, who){
       .join('') + `</div>`;
 }
 function goalButton(g, ci){
-  const meta = g.done ? `${esc(g.person)} · done${g.doneOn ? ' ' + esc(niceDate(g.doneOn)) : ''}` : `${esc(g.person)} · open`;
-  return `<button class="lrow${g.done ? ' done' : ''}" type="button" data-act="toggle" data-id="${esc(g.id)}" aria-pressed="${g.done}">
+  const meta = g.done ? `${esc(g.person)} · done${g.doneOn ? ' ' + esc(niceDate(g.doneOn)) : ''}${g.proof ? ' · proof' : ''}` : g.status === 'review' ? `${esc(g.person)} · under review` : `${esc(g.person)} · open`;
+  return `<button class="lrow${g.done ? ' done' : ''}${g.status === 'review' ? ' review' : ''}" type="button" data-act="toggle" data-id="${esc(g.id)}" aria-pressed="${g.done}">
       <span class="av" style="background:${AV[ci % AV.length]}" aria-hidden="true">${esc(g.person.charAt(0).toUpperCase())}</span>
       <span class="l-body"><span class="l-text">${esc(g.goal)}</span><span class="l-meta">${meta}</span></span>
       <span class="box">${CHECK}</span></button>`;
@@ -477,8 +497,8 @@ function renderBoard(){
     body = feed.length ? feed.map(g => `
       <div class="feed-item"><div class="feed-dot" aria-hidden="true"><i></i><b></b></div>
         <div class="feed-body"><div class="l-body"><span class="l-text">${esc(g.goal)}</span>
-          <span class="l-meta">${esc(g.person)}${g.doneOn ? ' · done ' + esc(niceDate(g.doneOn)) : ''}</span></div>
-          <button class="btn ghost" type="button" data-act="toggle" data-id="${esc(g.id)}" aria-label="Reopen ${esc(g.goal)}">Undo</button></div></div>`).join('')
+          <span class="l-meta">${esc(g.person)}${g.doneOn ? ' · done ' + esc(niceDate(g.doneOn)) : ''}${g.proof ? ' · proof' : ''}</span></div>
+          <button class="btn ghost" type="button" data-act="toggle" data-id="${esc(g.id)}" aria-label="Open ${esc(g.goal)}">${g.proof ? 'Proof' : 'Open'}</button></div></div>`).join('')
       : `<div class="empty">No goals ticked off yet. Switch to All goals to tick one.</div>`;
   } else {
     body = ppl.filter(([n]) => sbWho === null || n === sbWho).map(([n, gs], i) => {
@@ -498,9 +518,9 @@ function stats(){
   });
 }
 function goalRow(g){
-  return `<div class="goal${g.done ? ' done' : ''}">
+  return `<div class="goal${g.done ? ' done' : ''}${g.status === 'review' ? ' review' : ''}">
     <button class="g-main" type="button" data-act="toggle" data-id="${esc(g.id)}" aria-pressed="${g.done}">
-      <span class="box">${CHECK}</span><span class="g-text">${esc(g.goal)}</span></button></div>`;
+      <span class="box">${CHECK}</span><span class="g-text">${esc(g.goal)}${g.status === 'review' ? '<span class="rv-pill">Under review</span>' : ''}</span></button></div>`;
 }
 function renderRace(){
   const st = stats();
@@ -759,6 +779,125 @@ async function run(fn){
   finally { busy = false; render(); }
 }
 
+/* ── proof and review ─────────────────────────────────────────────
+   A friend finishes a goal by attaching a photo or PDF as proof; it then shows
+   Under review until Sai approves it (done) or sends it back (open, with a note).
+   Sai can mark any goal done straight away, with or without proof.
+   Proof files stay in a private Drive folder and come only through the backend. */
+let GD = null, GD_FILE = null, GD_MSG = '', GD_BACK = false;
+function reviewBar(){
+  if (!IS_ADMIN) return '';
+  const w = ROWS.filter(g => g.status === 'review');
+  if (!w.length) return '';
+  const names = people().map(p => p[0]);
+  return `<section class="rv-bar" aria-label="Waiting for review"><h2>${w.length} goal${w.length > 1 ? 's' : ''} waiting for your review</h2>` +
+    w.map(g => goalButton(g, names.indexOf(g.person))).join('') + `</section>`;
+}
+async function prepFile(file){
+  if (file.type === 'application/pdf'){
+    if (file.size > 4 * 1024 * 1024) throw new Error('That PDF is over 4 MB');
+    const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
+    return { mime: 'application/pdf', data, name: file.name || 'proof.pdf' };
+  }
+  if (!/^image\//.test(file.type)) throw new Error('Pick a photo or a PDF');
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('This photo type can’t be read here. Try a JPEG or a screenshot.')); i.src = url; });
+    const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const data = c.toDataURL('image/jpeg', 0.82).split(',')[1];
+    if (data.length * 0.75 > 4 * 1024 * 1024) throw new Error('That photo is still over 4 MB');
+    return { mime: 'image/jpeg', data, name: (file.name || 'proof').replace(/\.[^.]+$/, '') + '.jpg' };
+  } finally { URL.revokeObjectURL(url); }
+}
+function openGoal(id){
+  if (!byId(id)) return;
+  GD = id; GD_FILE = null; GD_MSG = ''; GD_BACK = false;
+  $('gd').hidden = false; renderGd();
+  const b = $('gd-box').querySelector('button'); if (b) b.focus();
+}
+function closeGd(){ GD = null; GD_FILE = null; $('gd').hidden = true; }
+function renderGd(){
+  const g = byId(GD); if (!g){ closeGd(); return; }
+  const own = !IS_ADMIN, st = g.status;
+  const label = st === 'done' ? `Done${g.doneOn ? ' ' + esc(niceDate(g.doneOn)) : ''}` : st === 'review' ? 'Under review' : 'Open';
+  const pick = `<label class="gd-file">📎 ${GD_FILE ? esc(GD_FILE.name) : (g.proof ? 'Replace proof' : 'Attach proof')}
+      <small>${GD_FILE ? 'Ready to send' : 'a photo or a PDF'}</small><input type="file" id="gd-in" accept="image/*,application/pdf" hidden></label>`;
+  let body = '', btns = '';
+  if (g.note && st === 'open') body += `<div class="gd-back">Sai sent this back: ${esc(g.note)}</div>`;
+  if (g.proof) body += `<button class="btn ghost" type="button" data-gd="view" style="width:100%">View proof</button><div class="gd-view" id="gd-view"></div>`;
+  if (st === 'open'){
+    body += pick;
+    if (own) btns += `<button class="btn" type="button" data-gd="submit"${GD_FILE || g.proof ? '' : ' disabled'}>Send for review</button>`;
+    else btns += `<button class="btn" type="button" data-gd="submit">Mark done</button>`;
+  } else if (st === 'review'){
+    if (IS_ADMIN){
+      if (GD_BACK) body += `<label class="sr" for="gd-note">Why it's going back</label><input class="gd-note" id="gd-note" maxlength="200" placeholder="Why it's going back (optional)">`;
+      btns += GD_BACK ? `<button class="btn" type="button" data-gd="back">Send back</button>`
+        : `<button class="btn" type="button" data-gd="approve">Approve</button><button class="btn ghost" type="button" data-gd="askback">Send back</button>`;
+    } else {
+      body += `<div class="md-sub">Sai will look at your proof and approve it.</div>` + pick;
+      if (GD_FILE) btns += `<button class="btn" type="button" data-gd="attach">Send new proof</button>`;
+      btns += `<button class="btn ghost" type="button" data-gd="reopen">Withdraw</button>`;
+    }
+  } else {
+    if (!g.proof || GD_FILE) body += pick;
+    if (GD_FILE) btns += `<button class="btn" type="button" data-gd="attach">Save proof</button>`;
+    btns += `<button class="btn ghost" type="button" data-gd="reopen">Reopen</button>`;
+  }
+  btns += `<button class="btn ghost" type="button" data-gd="close">Close</button>`;
+  $('gd-box').innerHTML = `<h2 id="gd-title">${esc(g.person)}</h2>
+    <div class="md-goal">${esc(g.goal)}</div><div class="md-sub">${label}${g.proof ? ' · proof attached' : ''}</div>
+    ${body}<div class="md-btns">${btns}</div><div class="md-msg" id="gd-msg" role="status">${esc(GD_MSG)}</div>`;
+}
+async function gdDo(fn, okMsg){
+  if (busy) return;
+  busy = true; $('gd-box').querySelectorAll('button').forEach(b => b.disabled = true);
+  GD_MSG = 'Saving…'; const m = $('gd-msg'); if (m) m.textContent = GD_MSG;
+  try { take(await fn()); GD_FILE = null; GD_BACK = false; GD_MSG = okMsg; }
+  catch (e){ GD_MSG = 'Could not save — ' + e.message; }
+  finally { busy = false; render(); if (GD) renderGd(); }
+}
+function wireGd(){
+  $('gd').addEventListener('click', async e => {
+    if (e.target === $('gd')){ closeGd(); return; }
+    const b = e.target.closest('button[data-gd]'); if (!b) return;
+    const a = b.dataset.gd, g = byId(GD); if (!g) return;
+    if (a === 'close'){ closeGd(); return; }
+    if (a === 'askback'){ GD_BACK = true; renderGd(); const n = $('gd-note'); if (n) n.focus(); return; }
+    if (a === 'view'){
+      b.disabled = true; b.textContent = 'Loading…';
+      try {
+        const r = await HA.call('goalProof', { id: g.id }), src = 'data:' + r.mime + ';base64,' + r.data;
+        $('gd-view').innerHTML = r.mime === 'application/pdf'
+          ? `<a class="btn ghost" style="width:100%;box-sizing:border-box" href="${src}" download="proof-${esc(g.id)}.pdf">Download the PDF</a>`
+          : `<img alt="Proof for ${esc(g.goal)}" src="${src}">`;
+        b.remove();
+      } catch (x){ b.disabled = false; b.textContent = 'View proof'; $('gd-msg').textContent = x.message; }
+      return;
+    }
+    const send = (submit, okMsg) => gdDo(() => HA.call('proofGoal', { id: g.id, mime: GD_FILE.mime, data: GD_FILE.data, submit }), okMsg);
+    if (a === 'submit'){
+      if (GD_FILE) await send(true, IS_ADMIN ? 'Done ✓' : 'Sent to Sai for review');
+      else await gdDo(() => HA.call('tickGoal', { id: g.id, done: true }), IS_ADMIN ? 'Done ✓' : 'Sent to Sai for review');
+      const n = byId(g.id); if (n && n.done){ closeGd(); openMedal(g.id, true); }
+      return;
+    }
+    if (a === 'attach'){ await send(false, 'Proof saved'); return; }
+    if (a === 'approve'){ await gdDo(() => HA.call('reviewGoal', { id: g.id, approve: true }), 'Approved ✓'); return; }
+    if (a === 'back'){ const n = $('gd-note'); await gdDo(() => HA.call('reviewGoal', { id: g.id, approve: false, note: n ? n.value : '' }), 'Sent back'); return; }
+    if (a === 'reopen'){ await gdDo(() => HA.call('tickGoal', { id: g.id, done: false }), 'Reopened'); return; }
+  });
+  $('gd').addEventListener('change', async e => {
+    if (e.target.id !== 'gd-in' || !e.target.files[0]) return;
+    GD_MSG = 'Reading the file…'; $('gd-msg').textContent = GD_MSG;
+    try { GD_FILE = await prepFile(e.target.files[0]); GD_MSG = ''; } catch (x){ GD_FILE = null; GD_MSG = x.message; }
+    renderGd();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('gd').hidden) closeGd(); });
+}
+
 /* ── events ───────────────────────────────────────────────────────── */
 function wire(){
   const list = $('people');
@@ -787,9 +926,7 @@ function wire(){
       const name = people()[+b.dataset.p][0];
       openPerson = openPerson === name ? null : name; editing = null; render();
     } else if (act === 'toggle'){
-      const r = byId(id), opening = r && !r.done;
-      if (r){ const o = r.doneOn; r.done = !r.done; r.doneOn = r.done ? ymd(new Date()) : ''; render(); r.done = !r.done; r.doneOn = o; }   // instant feedback
-      run(() => toggle(id)).then(() => { const g = byId(id); if (opening && g && g.done) openMedal(id, true); });
+      openGoal(id);
     } else if (act === 'edit'){
       editing = id; render();
     } else if (act === 'cancel'){
@@ -848,6 +985,7 @@ function wire(){
 
 countdown();
 wire();
+wireGd();
 initAuth();
 </script>
 </body>
