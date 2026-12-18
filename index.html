@@ -813,7 +813,14 @@ function fbEdit(id) {
 }
 
 /* ---------- modals ---------- */
-function openModal(html) { $('modal').innerHTML = '<div class="modal" id="mbg"><div class="sheet" role="dialog" aria-modal="true">' + html + '</div></div>'; const f = $('modal').querySelector('input,select,button'); if (f) f.focus(); }
+function openModal(html, keep) {
+  const old = keep && $('f_save') && $('modal').querySelector('.sheet');
+  const top = old ? old.scrollTop : 0, a = document.activeElement, ak = old && a && old.contains(a) ? (a.id ? '#' + a.id : ['inc', 'ex', 'pd', 'mode', 'all'].map((k) => a.dataset && a.dataset[k] != null ? '[data-' + k + '="' + CSS.escape(a.dataset[k]) + '"]' : '').find(Boolean)) : '';
+  $('modal').innerHTML = '<div class="modal" id="mbg"><div class="sheet" role="dialog" aria-modal="true">' + html + '</div></div>';
+  const sh = $('modal').querySelector('.sheet');
+  if (old) { sh.scrollTop = top; const f = ak && sh.querySelector(ak); if (f) f.focus({ preventScroll: true }); sh.scrollTop = top; return; }
+  const f = $('modal').querySelector('input,select,button'); if (f) f.focus();
+}
 function closeModal() { $('modal').innerHTML = ''; flushPending(); }
 function showExpense(id) {
   const e = S.data.allExpenses.find((x) => x.id === id); if (!e) return; const D = S.D;
@@ -850,7 +857,7 @@ function drawForm(err) {
     '<div style="display:flex;gap:8px"><button class="btn ghost" data-all="1">Everyone</button><button class="btn ghost" data-all="0">No one</button></div>' + rows +
     (F.mode === 'exact' ? '<div class="ph" style="margin:0"><span class="lbl">Shares add up to</span><span class="num" style="color:' + (Math.abs(exSum - amt) < 0.011 ? '#FFB020' : '#FF4D6D') + '">' + inr(exSum, true) + ' of ' + inr(amt, true) + '</span></div>' : '') +
     '<label class="f">Note<input id="f_note" value="' + esc(F.note) + '" maxlength="300"></label>' + (err ? '<p class="err" style="margin:0">' + esc(err) + '</p>' : '') +
-    '<button class="btn pri" id="f_save">' + (F.id ? 'Save changes' : 'Add expense') + '</button>');
+    '<button class="btn pri" id="f_save">' + (F.id ? 'Save changes' : 'Add expense') + '</button>', true);
 }
 function readForm() {
   F.title = $('f_title').value; F.amount = $('f_amt').value; F.date = $('f_date').value; F.cat = $('f_cat').value; F.method = $('f_method').value; F.note = $('f_note').value; F.payer = $('f_payer').value;
