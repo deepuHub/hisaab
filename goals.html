@@ -38,11 +38,31 @@ button,input,select{font:inherit;color:inherit}
 .pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font:500 10.5px 'JetBrains Mono';letter-spacing:.04em;white-space:nowrap}
 .p-rev{background:rgba(255,176,32,.14);color:var(--am);border:1px dashed rgba(255,176,32,.6)}
 .p-done{background:rgba(123,216,143,.12);color:var(--ok)}
-/* countdown */
+/* countdown: on fire */
+.fire{position:relative;overflow:hidden;border-color:rgba(255,107,74,.45);background:radial-gradient(120% 90% at 50% 120%,rgba(255,107,74,.30),rgba(255,176,32,.10) 45%,rgba(23,21,18,.92) 75%);box-shadow:0 0 0 1px rgba(255,107,74,.12),0 10px 40px -12px rgba(255,107,74,.55)}
+.fire>*{position:relative;z-index:1}
+.hot{color:#FFB020!important}
 .cd{display:flex;gap:8px}
-.cd div{flex:1;text-align:center;background:#1a1815;border:1px solid var(--line);border-radius:12px;padding:8px 2px}
-.cd b{display:block;font:600 clamp(22px,4vw,30px) 'JetBrains Mono';font-variant-numeric:tabular-nums}
-.cd span{font:500 9.5px 'JetBrains Mono';letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.cd div{flex:1;text-align:center;position:relative;overflow:hidden;background:linear-gradient(180deg,#1d1a16,#241a12);border:1px solid rgba(255,140,60,.35);border-radius:12px;padding:8px 2px 7px;box-shadow:inset 0 -14px 22px -14px rgba(255,107,74,.75)}
+.cd div::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-38%;height:70%;background:radial-gradient(50% 60% at 50% 100%,rgba(255,176,32,.55),rgba(255,107,74,.25) 55%,transparent 75%);animation:flick 1.7s ease-in-out infinite alternate;pointer-events:none}
+.cd div:nth-child(2)::after{animation-delay:-.4s}.cd div:nth-child(3)::after{animation-delay:-.9s}.cd div:nth-child(4)::after{animation-delay:-1.3s;animation-duration:1.1s}
+.cd b{display:block;position:relative;z-index:1;font:700 clamp(24px,4.4vw,34px) 'JetBrains Mono';font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#FFF1C9 0%,#FFD27A 30%,#FFB020 60%,#FF6B4A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(255,140,40,.55))}
+.cd span{position:relative;z-index:1;font:600 9.5px 'JetBrains Mono';letter-spacing:.14em;text-transform:uppercase;color:#FFB78F}
+.cd .sec{border-color:rgba(255,107,74,.7)}
+.cd .sec b.pop{animation:pop .45s ease-out}
+@keyframes flick{0%{opacity:.65;transform:scaleY(.9) translateX(-3%)}50%{opacity:1;transform:scaleY(1.08) translateX(2%)}100%{opacity:.75;transform:scaleY(.95) translateX(-1%)}}
+@keyframes pop{0%{transform:scale(1.18);filter:drop-shadow(0 0 16px rgba(255,107,74,.95))}100%{transform:scale(1)}}
+.sparks{position:absolute;inset:0;z-index:0;pointer-events:none}
+.sparks i{position:absolute;bottom:-6px;width:3px;height:3px;border-radius:50%;background:#FFD27A;box-shadow:0 0 6px 2px rgba(255,140,40,.8);opacity:0;animation:rise 3.2s linear infinite}
+.sparks i:nth-child(1){left:8%;animation-delay:0s}.sparks i:nth-child(2){left:21%;animation-delay:1.1s;animation-duration:2.6s}.sparks i:nth-child(3){left:34%;animation-delay:2.2s}.sparks i:nth-child(4){left:47%;animation-delay:.6s;animation-duration:3.8s}
+.sparks i:nth-child(5){left:60%;animation-delay:1.7s}.sparks i:nth-child(6){left:72%;animation-delay:.3s;animation-duration:2.9s}.sparks i:nth-child(7){left:84%;animation-delay:2.6s}.sparks i:nth-child(8){left:94%;animation-delay:1.4s;animation-duration:3.5s}
+@keyframes rise{0%{opacity:0;transform:translate(0,0) scale(1)}10%{opacity:1}70%{opacity:.8}100%{opacity:0;transform:translate(14px,-150px) scale(.3)}}
+.fuse{margin-top:11px;height:6px;border-radius:6px;background:#2B2621;overflow:visible;position:relative}
+.burnt{height:100%;border-radius:6px;background:linear-gradient(90deg,#5a2a16,#FF6B4A 70%,#FFB020);position:relative;min-width:6px}
+.burnt i{position:absolute;right:-5px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:radial-gradient(circle,#FFF1C9,#FFB020 45%,rgba(255,107,74,0) 72%);box-shadow:0 0 12px 4px rgba(255,140,40,.7);animation:flick 0.9s ease-in-out infinite alternate}
+.fuse-t{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font:500 10.5px 'JetBrains Mono';color:var(--mute)}
+.fuse-t #cd-left{color:#FFB78F}
+@media(prefers-reduced-motion:reduce){.cd div::after,.sparks i,.burnt i,.cd .sec b.pop{animation:none}.sparks{display:none}}
 .cdh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
 /* layout */
 .lay{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"cd orb" "sum orb" "sum med" "strip strip" "board rail"}
@@ -151,14 +171,17 @@ button,input,select{font:inherit;color:inherit}
   </header>
 
   <div class="lay">
-    <section class="panel a-cd" aria-label="Countdown to 9 December 2027">
-      <div class="cdh"><span class="lbl">Summit day · 9 Dec 2027</span><span class="lbl" id="cd-sub"></span></div>
+    <section class="panel a-cd fire" aria-label="Countdown to 9 December 2027">
+      <div class="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="cdh"><span class="lbl hot">Summit day · 9 Dec 2027</span><span class="lbl" id="cd-sub"></span></div>
       <div class="cd" role="timer" aria-live="off">
         <div><b id="cd-d">0</b><span>days</span></div>
         <div><b id="cd-h">00</b><span>hrs</span></div>
         <div><b id="cd-m">00</b><span>mins</span></div>
-        <div><b id="cd-s">00</b><span>secs</span></div>
+        <div class="sec"><b id="cd-s">00</b><span>secs</span></div>
       </div>
+      <div class="fuse" aria-hidden="true"><div class="burnt" id="cd-burn"><i></i></div></div>
+      <div class="fuse-t"><span id="cd-gone"></span><span id="cd-left"></span></div>
     </section>
 
     <section class="panel a-sum" id="gate-box">
@@ -449,18 +472,25 @@ const pct = t => t.total ? t.done / t.total : 0;
 const colOf = pid => { const i = TEAM.findIndex(t => t.pid === pid); return C[(i < 0 ? 0 : i) % C.length]; };
 const nameOf = pid => { const t = TEAM.find(x => x.pid === pid) || PEOPLE.find(x => x.id === pid); return t ? (t.name || '') : ''; };
 const av = (pid, name, s = 28) => `<span class="av" style="width:${s}px;height:${s}px;background:${colOf(pid)};font-size:${Math.round(s * .43)}px" aria-hidden="true">${esc(String(name || '?')[0])}</span>`;
+const orSai = n => n === 'Sai' ? 'Sai' : esc(n) + ' or Sai';
 const canEdit = g => IS_ADMIN || (g && g.pid === ME);
 const shown = () => ROWS.filter(r => !WHO || r.pid === WHO);
 const sync = m => { $('sync').textContent = m || ''; };
 
 /* ── countdown, shown before sign-in too ─────────────────────────── */
+const FUSE0 = new Date('2026-12-09T23:59:59+05:30');
 function tick(){
   let s = Math.max(0, Math.floor((DEADLINE - Date.now()) / 1000));
   const d = Math.floor(s / 86400); s %= 86400;
-  const p = n => String(n).padStart(2, '0');
+  const p = n => String(n).padStart(2, '0'), sec = p(s % 60), el = $('cd-s');
   $('cd-d').textContent = d; $('cd-h').textContent = p(Math.floor(s / 3600));
-  $('cd-m').textContent = p(Math.floor(s % 3600 / 60)); $('cd-s').textContent = p(s % 60);
+  $('cd-m').textContent = p(Math.floor(s % 3600 / 60));
+  if (el.textContent !== sec){ el.textContent = sec; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   $('cd-sub').textContent = 'India time';
+  const f = Math.max(0, Math.min(1, (Date.now() - FUSE0) / (DEADLINE - FUSE0)));
+  $('cd-burn').style.width = (f * 100).toFixed(2) + '%';
+  $('cd-gone').textContent = `${(f * 100).toFixed(1)}% of the year burnt`;
+  $('cd-left').textContent = d ? `${d} days of fuel left` : 'Summit day';
 }
 
 /* ── sign-in and data ─────────────────────────────────────────────── */
@@ -503,6 +533,7 @@ function along(f){
   return RT[RT.length - 1];
 }
 function summit(){
+  const W = ($('mtn') && $('mtn').clientWidth) || 600, k = Math.max(1, Math.min(1.9, 560 / W));
   const rv = ROWS.filter(r => r.status === 'review').length;
   let s = `<svg viewBox="0 0 600 420" role="img" aria-labelledby="mt-t"><title id="mt-t">${esc(summitText())}</title><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2f24"/><stop offset="1" stop-color="#1d1915"/></linearGradient><linearGradient id="mg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a231c"/><stop offset="1" stop-color="#17140f"/></linearGradient></defs>`;
   for (let i = 0; i < 40; i++){ const x = (i * 137) % 600, y = (i * 53) % 140; s += `<circle cx="${x}" cy="${y}" r="${i % 5 ? 0.8 : 1.3}" fill="#E3D8C4" opacity=".35"/>`; }
@@ -512,32 +543,58 @@ function summit(){
   s += `<polyline points="${RT.map(p => p.join(',')).join(' ')}" fill="none" stroke="#B8AE9C" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 6"/>`;
   [0.25, 0.5, 0.75].forEach(f => { const [x, y] = along(0.08 + f * 0.92).map(Math.round), r = x > 300;
     s += `<g opacity=".7"><line x1="${x}" y1="${y}" x2="${x}" y2="${y-16}" stroke="#B8AE9C" stroke-width="1.5"/><polygon points="${x},${y-16} ${x + (r ? 9 : -9)},${y-13} ${x},${y-10}" fill="#B8AE9C"/></g>`; });
-  s += `<line x1="330" y1="68" x2="330" y2="28" stroke="#F7F1E6" stroke-width="2"/><polygon points="330,28 362,36 330,44" fill="#FF6B4A"/><text x="368" y="42" font-family="JetBrains Mono" font-size="11" fill="#F7F1E6">9 Dec 2027</text>`;
+  s += `<line x1="330" y1="68" x2="330" y2="28" stroke="#F7F1E6" stroke-width="2"/><polygon points="330,28 362,36 330,44" fill="#FF6B4A"/><text x="368" y="42" font-family="JetBrains Mono" font-size="${(11 * k).toFixed(1)}" fill="#F7F1E6">9 Dec 2027</text>`;
   s += `<g transform="translate(26,352)"><polygon points="0,40 26,0 52,40" fill="#FFB020"/><polygon points="20,40 26,22 32,40" fill="#11100E"/>${rv ? `<circle cx="50" cy="2" r="11" fill="#FF6B4A"/><text x="50" y="6" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#11100E">${rv}</text>` : ''}</g>`;
-  s += `<text x="22" y="410" font-family="JetBrains Mono" font-size="10" fill="#FFB020">BASE CAMP</text>`;
+  s += `<text x="22" y="410" font-family="JetBrains Mono" font-size="${(10 * k).toFixed(1)}" fill="#FFB020">BASE CAMP</text>`;
   // friends with the same progress climb together as one group
   const groups = [];
   TEAM.forEach(t => { const p = Math.round(pct(t) * 100) / 100; let g = groups.find(x => x.p === p); if (!g) groups.push(g = { p, list: [] }); g.list.push(t); });
   groups.sort((a, b) => a.p - b.p);
-  let last = -1, rings = '';
+  let last = -1, rings = '', labs = '';
   const gap = Math.min(0.11, 0.9 / Math.max(1, groups.length - 1));
-  groups.forEach(g => {
+  const R = 11 * k, step = 15 * k, boxes = [{ x: 14, y: 340, w: 76 + 30 * k, h: 80 }, { x: 320, y: 20, w: 60 + 70 * k, h: 30 }], hit = (b, c) => b.x < c.x + c.w && c.x < b.x + b.w && b.y < c.y + c.h && c.y < b.y + b.h;
+  // first place every group, so labels can avoid all avatars
+  const placed = groups.map(g => {
     const at = Math.max(0.08 + g.p * 0.92, last + gap); last = at;
-    const [x, y] = along(Math.min(1, at)), on = WHO && g.list.some(t => t.pid === WHO);
-    const one = g.list.length === 1, rev = g.list.some(t => t.review);
-    const shown = g.list.slice(0, 3), more = g.list.length - shown.length, step = 15;
-    const w0 = x - (shown.length - 1 + (more ? 1 : 0)) * step / 2;
+    const [x, y] = along(Math.min(1, at));
+    const shown = g.list.slice(0, 3), more = g.list.length - shown.length, n = shown.length + (more ? 1 : 0);
+    const w0 = x - (n - 1) * step / 2, right = w0 + (n - 1) * step;
+    boxes.push({ x: w0 - R - 2, y: y - R - 2, w: right - w0 + 2 * R + 4, h: 2 * R + 4 });
+    return { g, x, y, shown, more, w0, right };
+  });
+  placed.forEach(({ g, y, shown, more, w0, right }) => {
+    const on = WHO && g.list.some(t => t.pid === WHO), one = g.list.length === 1, rev = g.list.some(t => t.review);
     let a = `<g class="cl" data-climb="${one ? esc(g.list[0].pid) : ''}"${WHO && !on ? ' opacity=".45"' : ''}>`;
     shown.forEach((t, i) => { const cx = w0 + i * step;
-      a += `<circle cx="${cx}" cy="${y}" r="11" fill="${colOf(t.pid)}" stroke="${on && t.pid === WHO ? '#F7F1E6' : '#11100E'}" stroke-width="2"/><text x="${cx}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="600" fill="#11100E">${esc(t.name[0])}</text>`; });
-    if (more){ const cx = w0 + shown.length * step; a += `<circle cx="${cx}" cy="${y}" r="11" fill="#2B2621" stroke="#11100E" stroke-width="2"/><text x="${cx}" y="${y + 4}" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#F7F1E6">+${more}</text>`; }
-    const right = w0 + (shown.length - 1 + (more ? 1 : 0)) * step;
-    const label = one ? g.list[0].name : g.list.length === 2 ? `${g.list[0].name} & ${g.list[1].name}` : `${g.list.length} friends`;
-    a += `<text x="${Math.max(60, Math.min(560, (w0 + right) / 2))}" y="${y - 19}" text-anchor="middle" font-size="11" fill="#E3D8C4">${esc(label)} · ${Math.round(g.p * 100)}%</text>`;
-    a += `<rect x="${w0 - 14}" y="${y - 32}" width="${right - w0 + 28}" height="46" fill="transparent"/></g>`;
+      a += `<circle cx="${cx}" cy="${y}" r="${R}" fill="${colOf(t.pid)}" stroke="${on && t.pid === WHO ? '#F7F1E6' : '#11100E'}" stroke-width="2"/><text x="${cx}" y="${y + 4 * k}" text-anchor="middle" font-size="${R}" font-weight="600" fill="#11100E">${esc(t.name[0])}</text>`; });
+    if (more){ const cx = w0 + shown.length * step; a += `<circle cx="${cx}" cy="${y}" r="${R}" fill="#2B2621" stroke="#11100E" stroke-width="2"/><text x="${cx}" y="${y + 4 * k}" text-anchor="middle" font-family="JetBrains Mono" font-size="${(9.5 * k).toFixed(1)}" font-weight="600" fill="#F7F1E6">+${more}</text>`; }
+    const names = one ? g.list[0].name : g.list.length === 2 ? `${g.list[0].name} & ${g.list[1].name}` : `${g.list.length} friends`;
+    const pc = `${Math.round(g.p * 100)}%`, mid = (w0 + right) / 2;
+    const over = (b) => boxes.reduce((t, c) => t + (hit(b, c) ? (Math.min(b.x + b.w, c.x + c.w) - Math.max(b.x, c.x)) * (Math.min(b.y + b.h, c.y + c.h) - Math.max(b.y, c.y)) : 0), 0);
+    // try the full label above, below, beside; if the slope is crowded, fall back to just the %
+    let pick = null, best = Infinity;
+    for (const txt of [`${names} · ${pc}`, pc]){
+      const tw = txt.length * R * 0.56;
+      for (const ty of [y - 8 - R, y + 2 * R + 6, y - 12 - 2.3 * R, y + 3.3 * R + 10, y + R * 0.4]){
+        if (ty - R < 2 || ty > 416) continue;
+        for (const lx0 of [mid - tw / 2, w0 - R - 6 - tw, right + R + 6]){
+          if (ty === y + R * 0.4 && lx0 === mid - tw / 2) continue;
+          const lx = Math.max(6, Math.min(594 - tw, lx0)), bx = { x: lx, y: ty - R, w: tw, h: R + 4, txt };
+          const o = over(bx); if (o < best){ best = o; pick = bx; }
+          if (!o) break;
+        }
+        if (!best) break;
+      }
+      if (!best) break;
+    }
+    const txt = pick.txt;
+    boxes.push(pick);
+    labs += `<text x="${pick.x.toFixed(1)}" y="${(pick.y + R).toFixed(1)}" font-size="${R.toFixed(1)}" fill="#E3D8C4" paint-order="stroke" stroke="#11100E" stroke-width="${(3 * k).toFixed(1)}" stroke-linejoin="round"${WHO && !on ? ' opacity=".45"' : ''}>${esc(txt)}</text>`;
+    a += `<rect x="${w0 - R - 3}" y="${y - 2 * R - 12}" width="${right - w0 + 2 * R + 6}" height="${3 * R + 14}" fill="transparent"/></g>`;
     s += a;
-    if (rev) rings += `<rect x="${w0 - 16}" y="${y - 16}" width="${right - w0 + 32}" height="32" rx="16" fill="none" stroke="#FFB020" stroke-dasharray="3 3" class="tw"/>`;
+    if (rev) rings += `<rect x="${w0 - R - 5}" y="${y - R - 5}" width="${right - w0 + 2 * R + 10}" height="${2 * R + 10}" rx="${R + 5}" fill="none" stroke="#FFB020" stroke-dasharray="3 3" class="tw"/>`;
   });
+  s += labs;
   return s + rings + '</svg>';
 }
 function summitText(){
@@ -718,11 +775,11 @@ function renderGd(){
     body = `<label class="lbl" for="gd-goal">Goal</label><input class="gd-in" id="gd-goal" maxlength="200" value="${esc(g.goal)}">`;
     btns = `<button class="btn pri" type="button" data-gd="save">Save</button><button class="btn" type="button" data-gd="noedit">Cancel</button>`;
   } else if (GD_DEL){
-    body = `<div class="md-sub">Delete this goal? It stays in History, and ${esc(g.person)} or Sai can restore it.</div>`;
+    body = `<div class="md-sub">Delete this goal? It stays in History, and ${orSai(g.person)} can restore it.</div>`;
     btns = `<button class="btn pri" type="button" data-gd="del">Yes, delete</button><button class="btn" type="button" data-gd="nodel">Keep it</button>`;
   } else if (!mine){
-    if (!g.proof) body += `<div class="md-sub">${st === 'open' ? 'No proof yet.' : 'Done without proof.'} Only ${esc(g.person)} or Sai can change this goal.</div>`;
-    else body += `<div class="md-sub">Only ${esc(g.person)} or Sai can change this goal.</div>`;
+    if (!g.proof) body += `<div class="md-sub">${st === 'open' ? 'No proof yet.' : 'Done without proof.'} Only ${orSai(g.person)} can change this goal.</div>`;
+    else body += `<div class="md-sub">Only ${orSai(g.person)} can change this goal.</div>`;
   } else if (st === 'open'){
     body += pick;
     if (!IS_ADMIN) btns += `<button class="btn pri" type="button" data-gd="submit"${GD_FILE || g.proof ? '' : ' disabled'}>Send for review</button>`;
@@ -855,6 +912,8 @@ function wire(){
     if (!$('gd').hidden) closeGd(); else if (!$('md').hidden) closeMedal();
   });
   wireGd();
+  let rz = 0;
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (ROWS.length) $('mtn').innerHTML = summit(); }, 200); });
 }
 
 tick(); setInterval(tick, 1000);
