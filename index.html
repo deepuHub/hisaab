@@ -157,6 +157,20 @@ svg{max-width:100%}
 #botnav button svg{width:22px;height:22px;flex:none}
 #botnav button.on{background:rgba(255,176,32,.12);color:var(--cy);font-weight:600}
 .fab{bottom:calc(24px + env(safe-area-inset-bottom))}
+.dsec{margin:14px 6px 4px;padding-top:12px;border-top:1px solid var(--line)}
+.gbig{font-size:15px;margin:2px 0 8px}.gbig .num{font-size:34px;font-weight:700;color:var(--cy)}
+.gbar{height:10px;border-radius:6px;background:#2B2621;overflow:hidden;margin-bottom:14px}.gbar i{display:block;height:100%;background:linear-gradient(90deg,#FF6B4A,#FFB020);border-radius:6px}
+.grow{display:grid;grid-template-columns:minmax(64px,96px) 1fr 40px;gap:10px;align-items:center;min-height:30px}.gnm{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gtr{height:8px;border-radius:5px;background:#2B2621;overflow:hidden}.gtr i{display:block;height:100%;border-radius:5px}.gct{font-size:13px;color:var(--soft);text-align:right}
+.gcard{flex:1 1 320px}.gi{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line2)}.gi:last-of-type{border-bottom:0}
+.gck{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--gc);background:none;color:#11100E;font-weight:800;font-size:17px;cursor:pointer}.gi.dn .gck{background:var(--gc)}
+.gt{flex:1;min-width:0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.gt small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.gi.dn .gt{color:var(--mute);text-decoration:line-through;text-decoration-color:rgba(184,174,156,.5)}
+.gbtn{min-height:40px;padding:0 12px;flex:none}.gadd{display:flex;gap:8px;margin-top:10px}.gadd input{flex:1;min-width:0}.gadd .btn{flex:none}
+.medg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.med{background:#14120F;border:1px solid var(--line);border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);font:inherit;cursor:pointer;text-align:center}.med.won{border-color:rgba(255,176,32,.5)}.med svg{width:84px;height:105px}.med b{font-size:13px}.med span{font-size:12px;color:var(--mute);line-height:1.3;overflow-wrap:anywhere}
+.gfam{margin:16px 0 6px}.gfam:first-child{margin-top:0}
+.gfr{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;background:#14120F;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;color:var(--ink);font:inherit;cursor:pointer}.gfr:hover{border-color:#3D352C}
+.gfh{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.gfh b{font-size:16px}.gfs{margin-left:auto;font:600 11px 'JetBrains Mono',monospace;letter-spacing:.06em;padding:3px 8px;border-radius:999px;border:1px solid var(--sc);color:var(--sc);text-transform:uppercase}
+.gfb{font-size:14.5px;overflow-wrap:anywhere}.gfp{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--mute)}.gpy b{color:var(--soft);font-weight:600;margin-right:4px}.gfn{font-size:12.5px;color:var(--soft);font-style:italic;overflow-wrap:anywhere}
+@media (max-width:420px){.medg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rpk{margin-top:2px}.rpb{width:100%;justify-content:flex-start;gap:10px;min-height:52px;border-style:dashed;cursor:pointer}.rpb .mute{margin-left:auto;font-size:12.5px}.rpf{display:flex;align-items:center;gap:10px;border:1px solid rgba(255,176,32,.45);border-radius:12px;padding:8px 8px 8px 12px;background:rgba(255,176,32,.06)}.rpn{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;color:var(--ink)}.rpn small{display:block;color:var(--mute);font-size:12px}.rpf .btn{min-height:40px;flex:none}
 </style>
 </head>
@@ -213,7 +227,7 @@ const CATCOL = {Stay:'#FFB020',Food:'#FF6B4A',Travel:'#6FA8DC',Drinks:'#E58FD0',
 const PCOL = ['#FFB020','#FF6B4A','#7FD1B9','#9AA6FF','#E58FD0','#B7D36A','#FF9E7A','#6FA8DC','#C9A26B','#F2C14E','#D8CDB8','#C792EA'];
 const VIEWS = [['deck','Deck'],['ledger','Ledger'],['shares','Shares'],['story','Story'],['settle','Settle'],['feedback','Feedback'],['activity','Activity'],['trips','Trips']];
 const PHN = () => window.innerWidth <= 560;
-const ICO = { trips: '<rect x="3" y="5" width="14" height="10" rx="2"/><path d="M12 5v10" stroke-dasharray="1.5 2"/><path d="M6 8h3M6 11h2"/>', deck: '<circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="2"/>', ledger: '<path d="M4 5h12M4 10h12M4 15h8"/>', shares: '<path d="M10 3a7 7 0 1 0 7 7h-7z"/><path d="M13 2.5A7 7 0 0 1 17.5 7H13z"/>', story: '<path d="M3 16l4-5 3 3 4-6 3 4"/>', settle: '<path d="M4 7h11l-3-3M16 13H5l3 3"/>', activity: '<circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/>', feedback: '<path d="M4 4h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M7 8h6M7 11h4"/>' };
+const ICO = { goals: '<circle cx="10" cy="12" r="5"/><path d="M7 3l3 4 3-4"/><path d="M10 10l.9 1.8 2 .3-1.4 1.4.3 2L10 14.6l-1.8.9.3-2-1.4-1.4 2-.3z"/>', gifts: '<rect x="3" y="8" width="14" height="9" rx="1.5"/><path d="M2.5 5.5h15v3h-15zM10 5.5V17"/><path d="M10 5.5C8 2 5 3 6.5 5.5M10 5.5c2-3.5 5-2.5 3.5 0"/>', trips: '<rect x="3" y="5" width="14" height="10" rx="2"/><path d="M12 5v10" stroke-dasharray="1.5 2"/><path d="M6 8h3M6 11h2"/>', deck: '<circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="2"/>', ledger: '<path d="M4 5h12M4 10h12M4 15h8"/>', shares: '<path d="M10 3a7 7 0 1 0 7 7h-7z"/><path d="M13 2.5A7 7 0 0 1 17.5 7H13z"/>', story: '<path d="M3 16l4-5 3 3 4-6 3 4"/>', settle: '<path d="M4 7h11l-3-3M16 13H5l3 3"/>', activity: '<circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/>', feedback: '<path d="M4 4h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M7 8h6M7 11h4"/>' };
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 let S = { token: null, data: null, view: 'deck', sel: null, q: '', cat: '', who: '', showDel: false, mf: '', mf2: '', fbf: 'all', fbt: 'positive', fbd: '', tv: 'tickets', fa: -1, fb: -1, tsel: -1, twho: '' };
@@ -235,6 +249,7 @@ async function api(action, body) {
   if (j.error === 'signin') { signOut(true); throw new Error('Please sign in again'); }
   if (j.error === 'not_allowed') { signOut(true); gateError('This Google account (' + j.email + ') is not on the trip list. Ask your trip admin to add it.'); throw new Error('not allowed'); }
   if (j.error === 'read_only') throw new Error('You can view this trip but not change it.');
+  if (j.error === 'not_yours') throw new Error('Only Sai can see this.');
   if (j.error) throw new Error(j.message || j.error);
   return j;
 }
@@ -259,6 +274,7 @@ function cPut(raw, bg) {
 }
 function cClear() { try { localStorage.removeItem(CKEY); } catch (e) {} }
 function signOut(silent) {
+  S.gl = null; S.gf = null;
   if (!silent) cClear();
   S.token = null; S.data = null; localStorage.removeItem('hisaab_t'); sessionStorage.removeItem('hisaab_t');
   if (window.google && google.accounts) { if (silent) google.accounts.id.prompt(); else google.accounts.id.disableAutoSelect(); }
@@ -385,16 +401,17 @@ function renderShell() {
   $('meAv').textContent = d.me.name.slice(0, 1); $('meAv').style.background = S.D.col[d.me.id] || '#FFB020';
   const pick = $('tripPick');
   if (d.trips.length > 1) { pick.innerHTML = d.trips.map((x) => '<option value="' + esc(x.id) + '"' + (x.id === t.id ? ' selected' : '') + '>' + esc(x.name) + (/archiv/i.test(String(x.status || '')) ? ' (archived)' : '') + '</option>').join(''); pick.classList.remove('hidden'); }
-  $('viewName').textContent = (VIEWS.find((x) => x[0] === S.view) || VIEWS[0])[1]; $('mbarTrip').textContent = t.name;
-  $('botnav').innerHTML = VIEWS.map(([k, l]) => '<button data-v="' + k + '" class="' + (S.view === k ? 'on' : '') + '" aria-label="' + l + '"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[k] + '</svg><span>' + l + '</span></button>').join('');
-  $('fab').classList.toggle('hidden', !canEdit());
+  $('viewName').textContent = (VIEWS.concat(XVIEWS).find((x) => x[0] === S.view) || VIEWS[0])[1]; $('mbarTrip').textContent = S.view === 'goals' ? 'due 9 Dec 2027' : S.view === 'gifts' ? 'only you' : t.name;
+  const nb = ([k, l]) => '<button data-v="' + k + '" class="' + (S.view === k ? 'on' : '') + '" aria-label="' + l + '"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[k] + '</svg><span>' + l + '</span></button>';
+  $('botnav').innerHTML = VIEWS.map(nb).join('') + '<div class="dsec lbl">Friends</div>' + xviews().map(nb).join('');
+  $('fab').classList.toggle('hidden', !canEdit() || isX(S.view));
 }
 const isArch = () => !!(S.data && S.data.trip && /archiv/i.test(String(S.data.trip.status || '')));
 const canRole = () => S.data && (S.data.me.role === 'editor' || S.data.me.role === 'admin');
 const canEdit = () => canRole() && !isArch();
 function setDrawer(open) { const d = $('drawer'); if (!d) return; d.classList.toggle('open', open); d.setAttribute('aria-hidden', open ? 'false' : 'true'); $('drawerBg').classList.toggle('hidden', !open); $('burger').setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) { const on = d.querySelector('button.on') || d.querySelector('button'); if (on) on.focus({ preventScroll: true }); } }
 function go(v) { setDrawer(false); S.view = v; if (S.pending) { flushPending(); } else { renderShell(); render(); } window.scrollTo({ top: 0 }); }
-function render() { const f = { trips: vTrips, deck: vDeck, ledger: vLedger, shares: vShares, story: vStory, settle: vSettle, feedback: vFeedback, activity: vActivity }[S.view]; $('view').innerHTML = f(); }
+function render() { const f = { trips: vTrips, deck: vDeck, ledger: vLedger, shares: vShares, story: vStory, settle: vSettle, feedback: vFeedback, activity: vActivity, goals: vGoals, gifts: vGifts }[S.view]; $('view').innerHTML = f(); }
 
 /* ---------- charts ---------- */
 function orbitSvg() {
@@ -831,6 +848,146 @@ function fbEdit(id) {
     '<button class="btn pri" id="fe_save" data-id="' + esc(f.id) + '">Save</button>');
 }
 
+/* ---------- goals (health goals, due 9 Dec 2027) ----------
+   Friends get their own goals and the team's counts; only the admin gets everyone's goals.
+   Kept in memory only, never in the saved copy on the phone. */
+const XVIEWS = [['goals', 'Goals'], ['gifts', 'Gifts']];
+function xviews() { return XVIEWS.filter(([k]) => k !== 'gifts' || (S.data && S.data.me.role === 'admin')); }
+const isX = (v) => v === 'goals' || v === 'gifts';
+async function loadX(kind, force) {
+  const k = kind === 'goals' ? 'gl' : 'gf';
+  if (S[k] && !force) return;
+  if (S[k + 'busy']) return; S[k + 'busy'] = true;
+  try { S[k] = await api(kind); } catch (e) { S[k + 'err'] = e.message; } finally { S[k + 'busy'] = false; }
+  if (S.view === kind) render();
+}
+function gcol(pid) { const L = (S.gl && S.gl.team || []).map((t) => t.pid).sort(); const i = L.indexOf(pid); return PCOL[(i < 0 ? 0 : i) % PCOL.length]; }
+function daysTo(d) { const t = new Date(d + 'T00:00:00+05:30').getTime(); return Math.max(0, Math.ceil((t - Date.now()) / 864e5)); }
+function medalSvg(done, col, big) {
+  const W = big ? 240 : 120, s = W / 120, g = 'm' + Math.random().toString(36).slice(2, 7);
+  return '<svg viewBox="0 0 120 150" width="' + W + '" height="' + (150 * s) + '" aria-hidden="true">' +
+    '<defs><linearGradient id="' + g + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + (done ? '#FFE08A' : '#3A342D') + '"/><stop offset=".55" stop-color="' + (done ? '#FFB020' : '#2B2621') + '"/><stop offset="1" stop-color="' + (done ? '#B86E00' : '#1F1B17') + '"/></linearGradient></defs>' +
+    '<path d="M38 4h18l12 44H50z" fill="' + (done ? col : '#2B2621') + '"/><path d="M82 4H64L52 48h18z" fill="' + (done ? col : '#25201B') + '" opacity=".85"/>' +
+    '<circle cx="60" cy="92" r="46" fill="url(#' + g + ')" stroke="' + (done ? '#FFE9B0' : '#3D352C') + '" stroke-width="2"/>' +
+    '<circle cx="60" cy="92" r="35" fill="none" stroke="' + (done ? 'rgba(17,16,14,.35)' : '#3D352C') + '" stroke-width="1.5" stroke-dasharray="' + (done ? '0' : '3 4') + '"/>' +
+    (done ? '<path d="M60 70l6.5 13.2 14.5 2.1-10.5 10.2 2.5 14.5L60 103.2 47 110l2.5-14.5L39 85.3l14.5-2.1z" fill="#11100E" opacity=".82"/>'
+      : '<rect x="49" y="88" width="22" height="17" rx="3" fill="#5C544A"/><path d="M53 88v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#5C544A" stroke-width="3"/>') + '</svg>';
+}
+function vGoals() {
+  const G = S.gl;
+  if (!G) { loadX('goals'); return '<section class="panel"><p class="mute">' + (S.glerr ? esc(S.glerr) : 'Loading goals\u2026') + '</p></section>'; }
+  const T = G.team.slice().sort((a, b) => (b.done / b.total) - (a.done / a.total) || a.name.localeCompare(b.name));
+  const tot = T.reduce((s, t) => s + t.total, 0), dn = T.reduce((s, t) => s + t.done, 0), pct = tot ? Math.round(100 * dn / tot) : 0;
+  const team = '<section class="panel"><div class="ph"><h2>Team progress</h2><span class="lbl">' + daysTo(G.due) + ' days to 9 Dec 2027</span></div>' +
+    '<div class="gbig"><span class="num">' + dn + '</span><span class="mute"> of ' + tot + ' goals done \u00b7 ' + pct + '%</span></div>' +
+    '<div class="gbar"><i style="width:' + pct + '%"></i></div>' +
+    T.map((t) => '<div class="grow"><span class="gnm">' + esc(t.name) + '</span><span class="gtr"><i style="width:' + (t.total ? 100 * t.done / t.total : 0) + '%;background:' + gcol(t.pid) + '"></i></span><span class="num gct">' + t.done + '/' + t.total + '</span></div>').join('') +
+    (G.all ? '' : '<p class="lockn" style="margin-top:14px">Your goals are seen only by you and Sai. Everyone else sees just how many you\u2019ve done.</p>') + '</section>';
+  const by = {}; G.goals.forEach((g) => (by[g.pid] = by[g.pid] || []).push(g));
+  const pids = Object.keys(by).sort((a, b) => a === G.me ? -1 : b === G.me ? 1 : by[a][0].person.localeCompare(by[b][0].person));
+  if (!G.all && !pids.length) pids.push(G.me);
+  const sw = '<div class="tsw" role="radiogroup" aria-label="Goals view"><button role="radio" aria-checked="' + (S.gv !== 'medals') + '" class="' + (S.gv !== 'medals' ? 'on' : '') + '" data-gv="cards">Cards</button><button role="radio" aria-checked="' + (S.gv === 'medals') + '" class="' + (S.gv === 'medals' ? 'on' : '') + '" data-gv="medals">Medals</button></div>';
+  let body;
+  if (S.gv === 'medals') {
+    const won = G.goals.filter((g) => g.done).length;
+    body = '<section class="panel" style="flex-basis:100%"><div class="ph"><h2>Medals</h2><span class="lbl">' + won + ' of ' + G.goals.length + ' earned</span></div><p class="mute" style="margin-top:0">Each goal has a medal. It turns gold the day the goal is ticked off.</p><div class="medg">' +
+      G.goals.slice().sort((a, b) => (b.done - a.done) || a.person.localeCompare(b.person)).map((g) => '<button class="med' + (g.done ? ' won' : '') + '" data-gmed="' + esc(g.id) + '" aria-label="' + esc(g.person + ': ' + g.goal + (g.done ? ', medal earned' : ', locked')) + '">' + medalSvg(g.done, gcol(g.pid)) + '<b>' + esc(g.person) + '</b><span>' + esc(g.goal) + '</span></button>').join('') + '</div></section>';
+  } else {
+    body = pids.map((pid) => {
+      const L = by[pid] || [], d = L.filter((g) => g.done).length, nm = L[0] ? L[0].person : S.data.me.name, c = gcol(pid);
+      return '<section class="panel gcard" style="border-top:3px solid ' + c + '"><div class="ph"><h2>' + esc(nm) + '</h2><span class="lbl">' + d + ' of ' + L.length + ' done</span></div>' +
+        (L.length ? L.map((g) => '<div class="gi' + (g.done ? ' dn' : '') + '"><button class="gck" data-gtick="' + esc(g.id) + '" aria-pressed="' + g.done + '" aria-label="' + (g.done ? 'Mark not done: ' : 'Mark done: ') + esc(g.goal) + '" style="--gc:' + c + '">' + (g.done ? '\u2713' : '') + '</button>' +
+          '<span class="gt">' + esc(g.goal) + (g.done && g.doneOn ? '<small>done ' + esc(dt(g.doneOn)) + '</small>' : '') + '</span>' +
+          '<button class="btn ghost gbtn" data-gedit="' + esc(g.id) + '" aria-label="Edit ' + esc(g.goal) + '">Edit</button></div>').join('') : '<p class="mute">No goals yet.</p>') +
+        '<div class="gadd"><input id="ga_' + esc(pid) + '" maxlength="200" placeholder="Add a goal for ' + esc(nm) + '" aria-label="New goal for ' + esc(nm) + '"><button class="btn pri" data-gadd="' + esc(pid) + '">Add</button></div></section>';
+    }).join('');
+  }
+  return '<div class="row">' + team + '</div>' + sw + '<div class="row">' + body + '</div>';
+}
+function goalById(id) { return (S.gl && S.gl.goals || []).find((g) => g.id === id); }
+function goalEdit(id) {
+  const g = goalById(id); if (!g) return;
+  openModal('<div class="ph" style="margin:0"><h2>Edit goal</h2><button class="btn ghost" data-close>Cancel</button></div>' +
+    '<label class="f">' + esc(g.person) + '\u2019s goal<input id="ge_text" maxlength="200" value="' + esc(g.goal) + '"></label>' +
+    '<button class="btn pri" id="ge_save" data-id="' + esc(g.id) + '">Save</button><button class="btn bad" id="ge_del" data-id="' + esc(g.id) + '" style="margin-top:10px">Delete goal</button>');
+}
+function goalMedal(id) {
+  const g = goalById(id); if (!g) return;
+  openModal('<div class="ph" style="margin:0"><h2>' + (g.done ? esc(g.person) + '\u2019s medal' : 'Medal locked') + '</h2><button class="btn ghost" data-close>Close</button></div>' +
+    '<div style="text-align:center">' + medalSvg(g.done, gcol(g.pid), true) + '<p style="font-size:17px;font-weight:600;margin:8px 0 4px">' + esc(g.goal) + '</p><p class="mute" style="margin:0">' + (g.done ? 'Done ' + esc(dt(g.doneOn)) : 'Turns gold when ' + esc(g.person) + ' ticks it off') + '</p></div>');
+}
+async function goalDo(action, body, msg) {
+  try { S.gl = await api(action, body); closeModal(); if (msg) toast(msg); render(); } catch (e) { toast(e.message); await loadX('goals', true); }
+}
+
+/* ---------- book gifts (Sai only; the server refuses anyone else) ---------- */
+const GST = { 'yet to order': ['To order', '#FF6B4A'], ordered: ['Ordered', '#9AA6FF'], delivered: ['Delivered', '#7FD1B9'], packed: ['Packed', '#FFB020'], gifted: ['Gifted', '#B7D36A'] };
+const gst = (s) => GST[String(s || '').toLowerCase()] || [s || 'Not set', '#B8AE9C'];
+function giftPeople() {
+  const P = {};
+  (S.gf.gifts || []).forEach((g) => { const p = P[g.recipient] || (P[g.recipient] = { name: g.recipient, family: g.family, type: g.type, years: {} }); p.years[g.year] = g; });
+  return Object.values(P);
+}
+function vGifts() {
+  if (!S.data || S.data.me.role !== 'admin') return '<section class="panel"><p class="mute">This tab is only for Sai.</p></section>';
+  const F = S.gf;
+  if (!F) { loadX('gifts'); return '<section class="panel"><p class="mute">' + (S.gferr ? esc(S.gferr) : 'Loading gifts\u2026') + '</p></section>'; }
+  const years = [...new Set(F.gifts.map((g) => g.year))].sort(), cur = years[years.length - 1], P = giftPeople();
+  const due = P.filter((p) => p.years[cur]);
+  const cnt = {}; due.forEach((p) => { const k = gst(p.years[cur].status)[0]; cnt[k] = (cnt[k] || 0) + 1; });
+  const ff = S.gff || 'all';
+  const list = P.filter((p) => ff === 'all' || (ff === 'kid' && p.type === 'kid') || (ff === 'adult' && p.type !== 'kid') || (ff === 'open' && p.years[cur] && !/packed|gifted/i.test(p.years[cur].status)))
+    .sort((a, b) => a.family.localeCompare(b.family) || a.name.localeCompare(b.name));
+  const top = '<section class="panel"><div class="ph"><h2>Book gifts ' + cur + '</h2><span class="lbl">' + due.length + ' people</span></div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:6px">' + Object.keys(GST).map((k) => { const [l, c] = GST[k]; return cnt[l] ? '<span class="chip" style="border-color:' + c + ';color:var(--ink)">' + cnt[l] + ' ' + l.toLowerCase() + '</span>' : ''; }).join('') + '</div>' +
+    '<p class="lockn" style="margin-top:14px"><span>\ud83d\udd12</span><span><b>Only you can see this.</b> Friends don\u2019t get this tab, and the server refuses it to any other Gmail.</span></p></section>';
+  const chips = '<div class="fbfil" style="margin-bottom:12px">' + [['all', 'All'], ['open', 'Not packed'], ['kid', 'Kids'], ['adult', 'Adults']].map(([k, l]) => '<button class="chip' + (ff === k ? ' on' : '') + '" data-gff="' + k + '">' + l + '</button>').join('') + '</div>';
+  let fam = '';
+  const rows = list.map((p) => {
+    const g = p.years[cur], head = p.family !== fam ? '<div class="lbl gfam">' + esc(p.family) + '</div>' : ''; fam = p.family;
+    const last = years.filter((y) => y < cur && p.years[y]).map((y) => '<span class="gpy"><b>' + y + '</b> ' + esc(p.years[y].title || '\u2014') + '</span>').join('');
+    const ageNow = g && g.age ? g.age : '';
+    return head + '<button class="gfr" data-gift="' + esc(p.name) + '"><span class="gfh"><b>' + esc(p.name) + '</b>' + (ageNow ? '<span class="mute"> \u00b7 ' + ageNow + '</span>' : '') +
+      (g ? '<span class="gfs" style="--sc:' + gst(g.status)[1] + '">' + esc(gst(g.status)[0]) + '</span>' : '<span class="gfs" style="--sc:#5C544A">No ' + cur + ' pick</span>') + '</span>' +
+      '<span class="gfb">' + (g ? esc(g.title || 'No title yet') + (g.author ? '<span class="mute"> \u00b7 ' + esc(g.author) + '</span>' : '') : '') + '</span>' +
+      (last ? '<span class="gfp">' + last + '</span>' : '') + (g && g.note ? '<span class="gfn">' + esc(g.note) + '</span>' : '') + '</button>';
+  }).join('');
+  return '<div class="row">' + top + '</div>' + chips + '<section class="panel" style="flex-basis:100%">' + (rows || '<p class="mute">Nobody here.</p>') + '</section>';
+}
+function giftEdit(name, year) {
+  const P = giftPeople().find((p) => p.name === name); if (!P) return;
+  const ys = Object.keys(P.years).map(Number).sort(), cur = Math.max.apply(null, [...new Set(S.gf.gifts.map((g) => g.year))]);
+  const y = year || cur, g = P.years[y] || null, next = Math.max(cur, ys[ys.length - 1]) + 1;
+  openModal('<div class="ph" style="margin:0"><h2>' + esc(P.name) + ' \u00b7 ' + y + '</h2><button class="btn ghost" data-close>Cancel</button></div>' +
+    '<p class="mute" style="margin:0 0 6px">' + ys.filter((v) => v !== y).map((v) => v + ': ' + esc(P.years[v].title || '\u2014')).join('<br>') + '</p>' +
+    '<label class="f">Book<input id="gf_title" maxlength="200" value="' + esc(g ? g.title : '') + '"></label>' +
+    '<label class="f">Author<input id="gf_author" maxlength="200" value="' + esc(g ? g.author : '') + '"></label>' +
+    '<label class="f">Status<select id="gf_status">' + S.gf.statuses.map((k) => '<option value="' + k + '"' + ((g ? String(g.status).toLowerCase() : 'yet to order') === k ? ' selected' : '') + '>' + gst(k)[0] + '</option>').join('') + '</select></label>' +
+    '<label class="f">Note<textarea id="gf_note" rows="2" maxlength="500">' + esc(g ? g.note : '') + '</textarea></label>' +
+    '<label class="f">Gift message<textarea id="gf_msg" rows="3" maxlength="600">' + esc(g ? g.message : '') + '</textarea></label>' +
+    '<button class="btn pri" id="gf_save" data-id="' + esc(g ? g.id : '') + '" data-name="' + esc(P.name) + '" data-year="' + y + '">Save</button>' +
+    (!P.years[next] && y !== next ? '<button class="btn ghost" data-gnext="' + esc(P.name) + '" data-year="' + next + '" style="margin-top:10px">Plan ' + next + '\u2019s book</button>' : ''));
+}
+
+async function xClick(t) {
+  const ds = t.dataset;
+  if (ds.gv) { S.gv = ds.gv; return render(); }
+  if (ds.gff) { S.gff = ds.gff; return render(); }
+  if (ds.gmed) return goalMedal(ds.gmed);
+  if (ds.gedit) return goalEdit(ds.gedit);
+  if (ds.gift) return giftEdit(ds.gift);
+  if (ds.gnext) return giftEdit(ds.gnext, +ds.year);
+  if (ds.gtick) { const g = goalById(ds.gtick); if (!g) return; t.disabled = true; g.done = !g.done; render(); return goalDo('tickGoal', { id: g.id, done: g.done }, g.done ? 'Done! Medal earned' : 'Marked not done'); }
+  if (ds.gadd) { const i = $('ga_' + ds.gadd), v = (i && i.value || '').trim(); if (!v) { toast('Write the goal first'); if (i) i.focus(); return; } t.disabled = true; return goalDo('addGoal', { pid: ds.gadd, goal: v }, 'Goal added'); }
+  if (t.id === 'ge_save') { const v = ($('ge_text').value || '').trim(); if (!v) { toast('Write the goal first'); return; } t.disabled = true; return goalDo('editGoal', { id: ds.id, goal: v }, 'Saved'); }
+  if (t.id === 'ge_del') { if (!confirm('Delete this goal? It stays in the sheet\u2019s private log.')) return; t.disabled = true; return goalDo('deleteGoal', { id: ds.id }, 'Deleted'); }
+  if (t.id === 'gf_save') {
+    t.disabled = true;
+    const gift = { id: ds.id, recipient: ds.name, year: +ds.year, title: $('gf_title').value, author: $('gf_author').value, status: $('gf_status').value, note: $('gf_note').value, message: $('gf_msg').value };
+    try { S.gf = await api('saveGift', { gift: gift }); closeModal(); toast('Saved'); render(); } catch (e) { t.disabled = false; toast(e.message); }
+  }
+}
+
 /* ---------- modals ---------- */
 function openModal(html, keep) {
   const old = keep && $('f_save') && $('modal').querySelector('.sheet');
@@ -1043,6 +1200,8 @@ document.addEventListener('click', async (ev) => {
   const fax = ev.target.closest('[data-fa]'); if (fax) { const i = +fax.dataset.fa; if (i === S.fa || i === S.fb) return; S.fa = S.fb; S.fb = i; return render(); }
   const tbx = ev.target.closest('[data-tb]'); if (tbx) { const i = +tbx.dataset.tb; S.tsel = S.tsel === i ? -1 : i; return render(); }
   const twx = ev.target.closest('[data-twho]'); if (twx) { S.twho = twx.dataset.twho; return render(); }
+  const gx = ev.target.closest('[data-gv],[data-gtick],[data-gedit],[data-gmed],[data-gadd],[data-gff],[data-gift],[data-gnext],#ge_save,#ge_del,#gf_save');
+  if (gx) { await xClick(gx); return; }
   const t = ev.target.closest('button,[data-exp],[data-pick],a,#mbg');
   if (!t) return;
   if (t.id === 'mbg' && ev.target === t) return closeModal();
