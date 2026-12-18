@@ -325,6 +325,22 @@ function showWhenFree(raw) {
   if ($('modal').innerHTML || typing) { S.pending = raw; return; }
   S.pending = null; show(raw);
 }
+// Save my UPI ID: show progress at once, check it here first, then show the saved value.
+async function saveUpi(btn) {
+  const inp = $('myupi'), msg = $('upimsg'), v = inp.value.replace(/\s+/g, '').toLowerCase();
+  inp.value = v; inp.blur();
+  const say = (m, bad) => { if (msg) { msg.textContent = m; msg.style.color = bad ? '#FF6B4A' : ''; } };
+  if (v && !/^[\w.\-]{2,64}@[a-z]{2,32}$/.test(v)) { say('That doesn\u2019t look like a UPI ID. It should look like name@bank, for example 98xxxxxx10@ybl.', true); inp.focus(); return; }
+  if (v === String(S.data.me.upi || '').toLowerCase()) { say(v ? 'Already saved: ' + v : 'No UPI ID saved yet'); toast(v ? 'Already saved' : 'Nothing to save'); return; }
+  btn.disabled = true; btn.textContent = 'Saving\u2026'; say('Saving\u2026');
+  try {
+    await api('setUpi', { upi: v });
+    S.data.me.upi = v; (S.data.people.find((p) => p.id === S.data.me.id) || {}).upi = v;
+    say(v ? 'Saved \u2713 ' + v : 'UPI ID removed'); toast(v ? 'UPI ID saved' : 'UPI ID removed');
+    btn.textContent = 'Saved \u2713';
+    setTimeout(() => { boot(); }, 900);
+  } catch (e) { say(e.message || 'Could not save. Please try again.', true); toast(e.message || 'Could not save'); btn.disabled = false; btn.textContent = 'Save UPI ID'; }
+}
 function flushPending() { if (S.pending) { const r = S.pending; S.pending = null; show(r); } }
 async function boot(tripId) {
   const fresh = S.nextLoad; S.nextLoad = null;
@@ -638,7 +654,7 @@ function vSettle() {
   return (isArch() ? archBanner() : '') + '<div class="row"><section class="panel"><div class="ph"><h2>' + (D.transfers.length ? 'Settle up in ' + D.transfers.length + ' payment' + (D.transfers.length > 1 ? 's' : '') : 'Everyone is square') + '</h2><span class="lbl">fewest transfers</span></div>' + settleRows(false) +
     '<p class="mute" style="font-size:13px;margin:12px 0 0">Pay by UPI shows for the person paying, once the person getting the money has saved a UPI ID. It opens your UPI app with the amount filled in, and you confirm there. Mark paid once the money has gone.</p></section>' +
     '<section class="panel"><div class="ph"><h2>Balances</h2></div>' + D.ids.map((p) => '<div class="srow"><span class="n">' + esc(D.names[p]) + '</span><span class="amt num" style="color:' + (D.bal[p] < -0.004 ? '#FF6B4A' : '#FFB020') + '">' + (D.bal[p] > 0 ? '+' : '') + inr(D.bal[p], true) + '</span></div>').join('') +
-    '<div style="margin-top:16px;display:flex;flex-direction:column;gap:8px"><label class="f">Your UPI ID, so friends can pay you<input id="myupi" value="' + esc(me.upi) + '" placeholder="name@bank" autocomplete="off"></label>' + (canRole() ? '<button class="btn" id="saveupi">Save UPI ID</button>' : '') + '</div></section></div>' +
+    '<div style="margin-top:16px;display:flex;flex-direction:column;gap:8px"><label class="f">Your UPI ID, so friends can pay you<input id="myupi" value="' + esc(me.upi) + '" placeholder="name@bank" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="done"></label>' + (canRole() ? '<button class="btn" id="saveupi">Save UPI ID</button><span id="upimsg" class="mute" style="font-size:13px" aria-live="polite">' + (me.upi ? 'Saved: ' + esc(me.upi) : 'No UPI ID saved yet') + '</span>' : '<span class="mute" style="font-size:13px">Only friends who can edit this trip can save a UPI ID.</span>') + '</div></section></div>' +
     '<section class="panel" style="margin-top:16px"><div class="ph"><h2>Payments made</h2><span class="lbl">' + pays.length + '</span></div>' +
     (pays.length ? pays.map((x) => '<div class="srow"><span class="lbl" style="min-width:56px">' + dt(x.date) + '</span><span class="n">' + esc(D.names[x.from] || x.from) + '</span><span class="ar">\u2192</span><span class="n">' + esc(D.names[x.to] || x.to) + '</span><span class="mute" style="font-size:12px">' + esc(x.method) + (x.note ? ' \u00b7 ' + esc(x.note) : '') + '</span><span class="amt num">' + inr(x.amount, true) + '</span>' + (canEdit() ? '<button class="btn ghost" data-delpay="' + esc(x.id) + '" aria-label="Delete payment">Delete</button>' : '') + '</div>').join('') : '<p class="mute">None yet.</p>') + delPays() + '</section>';
 }
@@ -1238,7 +1254,7 @@ document.addEventListener('click', async (ev) => {
   if (ds.fbedit) return fbEdit(ds.fbedit);
   if (t.id === 'fe_save') { const v = ($('fe_text').value || '').trim(); if (!v) { toast('Write something first'); return; } t.disabled = true; try { const r = await api('editFeedback', { feedback: { id: ds.id, type: $('fe_type').value, text: v } }); closeModal(); toast(r.unchanged ? 'No changes' : 'Saved'); await boot(); } catch (e) { t.disabled = false; toast(e.message); } return; }
   if (ds.fbdel) { if (!confirm('Delete this feedback? It stays in the sheet\u2019s history.')) return; try { await api('deleteFeedback', { id: ds.fbdel }); toast('Deleted'); await boot(); } catch (e) { toast(e.message); } return; }
-  if (t.id === 'saveupi') { try { await api('setUpi', { upi: $('myupi').value }); toast('Saved'); await boot(); } catch (e) { toast(e.message); } return; }
+  if (t.id === 'saveupi') { await saveUpi(t); return; }
 });
 let _ph = PHN(); window.addEventListener('resize', () => { const p = PHN(); if (p !== _ph) { _ph = p; if (S.D) render(); } });
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { setDrawer(false); closeModal(); } if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.exp) showExpense(ev.target.dataset.exp); if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.topen) ev.target.click(); });
