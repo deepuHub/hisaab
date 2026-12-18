@@ -2,259 +2,222 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>try{var t=localStorage.getItem('deepu-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Health Goals — Hisaab</title>
-<meta name="description" content="Friends' health goals for December 2027 — one card per person.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎯%3C/text%3E%3C/svg%3E" />
+<title>Health Goals · Hisaab</title>
+<meta name="description" content="Friends' health goals for 9 Dec 2027.">
+<meta name="theme-color" content="#11100E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/tracker-theme.css">
-<script src="assets/js/theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* ── Dark cards skin: mint on near-black. --run drives the nav accent. ── */
-  :root{
-    --bg:#0a0f0d;--surface:#121a16;--surface2:#0d1411;--border:#1f2a24;--border2:#2c3a33;
-    --text:#e8efe9;--muted:#9aaba0;--muted2:#7f9088;
-    --run:#5ee6a8;--run-dim:#0e2a1f;--mint:#5ee6a8;--ink:#0a0f0d;
-    --done-bg:#16231d;--del:#f0a274;
-  }
-  :root[data-theme="light"]{
-    --bg:#f4f7f5;--surface:#ffffff;--surface2:#eef3f0;--border:#dbe4de;--border2:#c7d3cb;
-    --text:#10201a;--muted:#4f6359;--muted2:#6d8077;
-    --run:#0f7a52;--run-dim:#d8f1e6;--mint:#0f7a52;--ink:#ffffff;
-    --done-bg:#eaf5ef;--del:#b4521a;
-  }
-  [hidden]{display:none !important}
-  body{background:var(--bg);font-family:'Inter',system-ui,sans-serif;color:var(--text)}
-  .wrap{max-width:640px;margin:0 auto;padding:calc(var(--nav-h) + 1.8rem) var(--pad) 5rem;display:flex;flex-direction:column;gap:1.1rem}
-  .kicker{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-  h1{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(1.8rem,6vw,2.4rem);letter-spacing:-.01em;margin:.2rem 0 0}
-
-  .hero{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:1.25rem;display:flex;flex-direction:column;gap:.9rem}
-  .hero-row{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem}
-  .big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:3.4rem;line-height:1;color:var(--mint)}
-  .small{font-size:.82rem;color:var(--muted);margin-top:.2rem}
-  .tally{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.4rem;text-align:right}
-  .bar{height:8px;border-radius:99px;background:var(--border);overflow:hidden}
-  .bar i{display:block;height:100%;border-radius:99px;background:var(--mint);width:0;transition:width .6s cubic-bezier(.2,.8,.2,1)}
-
-  .gate{display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center;padding:2.5rem 1rem}
-  .gate h2{font-family:'Space Grotesk',sans-serif;font-size:1.3rem}
-  .gate p{font-size:.9rem;color:var(--muted);max-width:44ch;line-height:1.6}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:0 1.1rem;border-radius:12px;border:0;
-       background:var(--mint);color:var(--ink);font:600 .92rem 'Inter',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .btn:disabled{opacity:.55;cursor:default}
-  .btn:focus-visible,.icon-btn:focus-visible,.p-head:focus-visible,.g-main:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-  .gate-error,.sync-note{color:#f0545c;font-size:.82rem}
-
-  .person{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden}
-  .p-head{width:100%;min-height:72px;display:flex;align-items:center;gap:.9rem;padding:.85rem 1rem;background:transparent;border:0;color:var(--text);text-align:left;cursor:pointer;font:inherit}
-  .ring{position:relative;width:44px;height:44px;flex-shrink:0}
-  .ring svg{display:block;transform:rotate(-90deg)}
-  .ring .bg{fill:none;stroke:var(--border);stroke-width:4}
-  .ring .fg{fill:none;stroke:var(--mint);stroke-width:4;stroke-linecap:round;transition:stroke-dasharray .5s}
-  .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 1rem 'Space Grotesk',sans-serif}
-  .p-name{display:block;font-size:1.06rem;font-weight:600}
-  .p-sub{display:block;font-size:.82rem;color:var(--muted);margin-top:.1rem}
-  .chev{margin-left:auto;transition:transform .2s;color:var(--muted)}
-  .person.open .chev{transform:rotate(90deg)}
-  .p-body{padding:0 .75rem .9rem;display:flex;flex-direction:column;gap:.35rem}
-
-  .goal{display:flex;align-items:center;gap:.15rem;border-radius:14px}
-  .goal.done{background:var(--done-bg)}
-  .g-main{flex:1;display:flex;align-items:center;gap:.75rem;min-height:48px;padding:.45rem .6rem;background:transparent;border:0;color:var(--text);text-align:left;font:inherit;font-size:.95rem;cursor:pointer;min-width:0}
-  .goal.done .g-main{color:var(--muted);text-decoration:line-through}
-  .box{width:24px;height:24px;flex-shrink:0;border-radius:8px;border:2px solid var(--mint);display:flex;align-items:center;justify-content:center}
-  .box svg{opacity:0}
-  .goal.done .box{background:var(--mint)}
-  .goal.done .box svg{opacity:1}
-  .g-text{overflow-wrap:anywhere}
-  .icon-btn{width:44px;height:44px;flex-shrink:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);border-radius:12px}
-  .icon-btn.del{color:var(--del)}
-  .row-form{display:flex;gap:.5rem;padding:.35rem .25rem}
-  .row-form input{flex:1;min-width:0;min-height:44px;box-sizing:border-box;padding:0 .8rem;background:var(--surface2);border:1px solid var(--border2);border-radius:12px;color:var(--text);font:inherit;font-size:.95rem}
-  .row-form input:focus{outline:2px solid var(--mint);outline-offset:-1px}
-  .row-form.edit input{border-color:var(--mint)}
-  .sq{width:44px;padding:0}
-  .ghost{background:transparent;color:var(--muted);border:1px solid var(--border2)}
-
-  .new-friend{background:transparent;border:1px dashed var(--border2);border-radius:20px;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
-  .new-friend h2{font-size:.95rem;font-weight:600}
-  .new-friend .row-form{padding:0;flex-wrap:wrap}
-  .new-friend input{flex:1 1 160px}
-  .foot{font-size:.78rem;color:var(--muted2);text-align:center;display:flex;flex-direction:column;gap:.3rem}
-  .foot a{color:var(--muted)}
-  /* ── view switch + list + scoreboard ── */
-  .seg{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:4px;gap:4px}
-  .seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:600 .88rem 'Inter',sans-serif;cursor:pointer}
-  .seg button[aria-selected="true"],.seg button[aria-pressed="true"]{background:var(--mint);color:var(--ink)}
-  .seg button span{opacity:.7;font-weight:500}
-  .seg button:focus-visible,.chip:focus-visible,.sb-row:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-  .chips{display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-  .chips::-webkit-scrollbar{display:none}
-  .chip{flex-shrink:0;min-height:36px;padding:0 .9rem;border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:600 .8rem 'Inter',sans-serif;cursor:pointer}
-  .chip[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
-  .lrow{display:flex;align-items:center;gap:.75rem;width:100%;min-height:60px;padding:.6rem .75rem;border-radius:16px;border:1px solid var(--border);background:var(--surface2);color:var(--text);text-align:left;font:inherit;cursor:pointer}
-  .lrow.done{background:var(--surface)}
-  .lrow.done .l-text{color:var(--muted);text-decoration:line-through}
-  .lrow:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-  .av{width:34px;height:34px;flex-shrink:0;border-radius:11px;color:#0a0f0d;display:flex;align-items:center;justify-content:center;font:700 .95rem 'Space Grotesk',sans-serif}
-  .l-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15rem}
-  .l-text{font-size:.95rem;overflow-wrap:anywhere}
-  .l-meta{font-size:.75rem;color:var(--muted)}
-  .lrow .box svg{opacity:0}
-  .lrow.done .box{background:var(--mint)}
-  .lrow.done .box svg{opacity:1}
-  .empty{padding:2rem 1rem;text-align:center;color:var(--muted);font-size:.9rem}
-  .board{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.35rem}
-  .sb-row{display:flex;align-items:center;gap:.6rem;min-height:40px;padding:.2rem .4rem;border-radius:10px;border:0;background:transparent;color:var(--text);text-align:left;font:inherit;cursor:pointer;width:100%}
-  .sb-row[aria-pressed="true"]{background:var(--done-bg)}
-  .sb-rank{width:1.2rem;font:500 .8rem 'Space Grotesk',sans-serif;color:var(--muted)}
-  .sb-name{width:6rem;font-size:.9rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sb-bar{flex:1;height:8px;border-radius:99px;background:var(--border);overflow:hidden}
-  .sb-bar i{display:block;height:100%;border-radius:99px;background:var(--mint)}
-  .sb-frac{width:2.4rem;text-align:right;font:500 .8rem 'Space Grotesk',sans-serif;color:var(--muted)}
-  .hint{font-size:.75rem;color:var(--muted2);padding:.2rem .4rem 0}
-  .sb-ctrl{display:flex;gap:.6rem;align-items:center}
-  .sb-ctrl .seg{flex:1}
-  .feed-item{display:flex;gap:.8rem}
-  .feed-dot{display:flex;flex-direction:column;align-items:center;width:14px}
-  .feed-dot i{width:12px;height:12px;margin-top:1.1rem;border-radius:99px;background:var(--mint)}
-  .feed-dot b{flex:1;width:2px;background:var(--border)}
-  .feed-body{flex:1;min-width:0;display:flex;align-items:center;gap:.6rem;padding:.6rem 0}
-  .grp-h{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:.6rem .3rem .25rem}
-  #views{overflow-x:auto;scrollbar-width:none}
-  #views::-webkit-scrollbar{display:none}
-  #views button{flex:1 0 auto;padding:0 .7rem;white-space:nowrap}
-  /* ── race view ── */
-  .race-sub{font-size:.82rem;color:var(--muted)}
-  .race-ends{display:flex;justify-content:space-between;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);padding:0 2.2rem 0 5.6rem}
-  .lane{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
-  .lane-h{width:100%;display:flex;align-items:center;gap:.6rem;min-height:52px;padding:.5rem .6rem;background:transparent;border:0;color:var(--text);text-align:left;font:inherit;cursor:pointer}
-  .lane-h:focus-visible,.pc-front:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-  .lane-who{width:4.4rem;flex-shrink:0;display:flex;flex-direction:column}
-  .lane-who b{font-size:.88rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .lane-who small{font-size:.7rem;color:var(--muted)}
-  .track{position:relative;flex:1;height:34px;border-radius:99px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--surface2) 0 18px,var(--done-bg) 18px 36px)}
-  .track .trail{position:absolute;left:0;top:0;bottom:0;background:var(--run-dim);transition:width .6s}
-  .track .flag{position:absolute;right:0;top:0;bottom:0;width:10px;background:repeating-linear-gradient(0deg,var(--text) 0 5px,var(--bg) 5px 10px)}
-  .track .runner{position:absolute;top:3px;width:28px;height:28px;border-radius:99px;color:#0a0f0d;display:flex;align-items:center;justify-content:center;font:700 .8rem 'Space Grotesk',sans-serif;box-shadow:0 0 0 3px var(--bg);transition:left .6s,transform .6s}
-  .place{width:1.6rem;flex-shrink:0;text-align:center;font:600 .78rem 'Space Grotesk',sans-serif;color:var(--muted2)}
-  .lane-body{padding:0 .6rem .6rem;display:flex;flex-direction:column;gap:.3rem}
-  /* ── player cards view ── */
-  .deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
-  .pc{height:236px;perspective:900px}
-  .pc-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s}
-  .pc.flipped .pc-in{transform:rotateY(180deg)}
-  .pc-front,.pc-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;border:2px solid var(--border);transition:visibility 0s linear .3s}
-  .pc-front{background:var(--surface);color:var(--text);padding:.75rem;display:flex;flex-direction:column;gap:.5rem;text-align:left;font:inherit;cursor:pointer}
-  .pc-back{background:var(--surface);transform:rotateY(180deg);padding:.6rem;display:flex;flex-direction:column;gap:.25rem;visibility:hidden}
-  .pc.flipped .pc-front{visibility:hidden}
-  .pc.flipped .pc-back{visibility:visible}
-  .pc.gold .pc-front,.pc.gold .pc-back{border-color:#f7c76b}
-  .pc.gold .pc-front{background:linear-gradient(160deg,#2a2414,var(--surface) 70%)}
-  :root[data-theme="light"] .pc.gold .pc-front{background:linear-gradient(160deg,#fff3d6,var(--surface) 70%)}
-  .pc-top{display:flex;justify-content:space-between;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-  .pc.rising .pc-tag{color:var(--mint)}
-  .pc.gold .pc-tag{color:#c9961c}
-  .pc-art{height:92px;border-radius:12px;color:#0a0f0d;display:flex;align-items:center;justify-content:center;font:700 3rem 'Space Grotesk',sans-serif}
-  .pc-name{font:700 1.1rem 'Space Grotesk',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pips{display:flex;gap:4px}
-  .pips i{flex:1;height:6px;border-radius:99px;background:var(--border)}
-  .pips i.on{background:var(--mint)}
-  .pc-foot{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)}
-  .pc-bh{display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding-left:.25rem}
-  .pc-bh b{font:700 .95rem 'Space Grotesk',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pc-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
-  .pc-list .g-main{min-height:44px;font-size:.78rem;line-height:1.3;padding:.25rem .35rem;gap:.5rem;border-radius:10px}
-  .pc-list .box{width:20px;height:20px;border-radius:6px}
-  /* ── medals view ── */
-  .med-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
-  .med{display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.55rem .3rem;min-height:44px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
-  .med:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-  .med img{width:100%;max-width:92px;height:auto;aspect-ratio:240/300;display:block}
-  .med.locked img{opacity:.75}
-  .med small{font-size:.72rem;line-height:1.25;color:var(--muted);text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .med.earned{border-color:#8a6416}
-  .med.earned small{color:var(--text)}
-  .md-back{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:1rem}
-  .md{width:100%;max-width:360px;max-height:100%;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:1.1rem 1rem 1rem;display:flex;flex-direction:column;align-items:center;gap:.55rem;text-align:center}
-  .md h2{margin:0;font:700 1.3rem 'Space Grotesk',sans-serif}
-  .md img{width:216px;height:270px;display:block}
-  .md-goal{font-weight:600}
-  .md-sub,.md-msg{font-size:.82rem;color:var(--muted)}
-  .md-btns{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;width:100%}
-  .md-btns .btn{min-height:44px;flex:1 1 30%}
-  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  /* proof and review */
-  .rv-pill{display:inline-block;margin-left:.4rem;padding:.05rem .45rem;border-radius:99px;background:#3a2c0c;color:#f7c76b;font:600 .68rem 'Inter',sans-serif;letter-spacing:.02em;text-decoration:none;vertical-align:middle;white-space:nowrap}
-  :root[data-theme="light"] .rv-pill{background:#fbefd2;color:#8a5a00}
-  .goal.review .box,.lrow.review .box{border-color:#f7c76b;border-style:dashed}
-  .rv-bar{border:1px solid #6b5520;background:var(--surface);border-radius:18px;padding:.8rem .8rem .5rem;display:flex;flex-direction:column;gap:.45rem}
-  .rv-bar h2{margin:0;font:600 .95rem 'Space Grotesk',sans-serif}
-  .gd .md-goal{font-size:1.05rem;overflow-wrap:anywhere}
-  .gd-file{display:flex;flex-direction:column;align-items:center;gap:.2rem;width:100%;box-sizing:border-box;padding:.7rem;border:1px dashed var(--border2);border-radius:14px;cursor:pointer;color:var(--text);font-size:.9rem}
-  .gd-file small{color:var(--muted);font-size:.75rem}
-  .gd-view{width:100%}
-  .gd-view img{width:100%;height:auto;max-height:50vh;object-fit:contain;border-radius:12px;border:1px solid var(--border)}
-  .gd-note{width:100%;box-sizing:border-box;min-height:44px;padding:0 .8rem;background:var(--surface2);border:1px solid var(--border2);border-radius:12px;color:var(--text);font:inherit;font-size:.9rem}
-  .gd-back{font-size:.82rem;color:#f7c76b;background:#2a2109;border-radius:10px;padding:.45rem .6rem;width:100%;box-sizing:border-box}
-  :root[data-theme="light"] .gd-back{background:#fbefd2;color:#6b4600}
+:root{--bg:#11100E;--panel:#171512;--line:#2B2621;--ink:#F7F1E6;--mute:#B8AE9C;--soft:#E3D8C4;--am:#FFB020;--co:#FF6B4A;--ok:#7BD88F;--r:18px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(1200px 600px at 80% -10%,rgba(255,107,74,.10),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(255,176,32,.08),transparent 60%),var(--bg);background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}
+.num{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.lbl{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1320px;margin:0 auto;padding:12px 14px calc(40px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 14px}
+.top a.back{color:var(--mute);text-decoration:none;font:500 14px 'JetBrains Mono';display:inline-flex;align-items:center;min-height:44px}
+.top a.back b{color:var(--am);font-weight:600}
+.top h1{margin:0;font-size:clamp(22px,4vw,30px);font-weight:600;letter-spacing:-.01em}
+.iconb{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--mute);display:grid;place-items:center;cursor:pointer}
+.panel{background:rgba(23,21,18,.86);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-width:0}
+.panel h2{margin:0 0 10px;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel h2 .num{color:var(--mute);font-weight:400;font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 14px 'Space Grotesk';white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn.pri{background:var(--am);border-color:var(--am);color:#11100E;font-weight:600}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,.iconb:focus-visible,.card:focus-visible,.fr:focus-visible,.medb:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+.av{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font-weight:600;font-size:12px;color:#11100E;flex:none}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font:500 10.5px 'JetBrains Mono';letter-spacing:.04em;white-space:nowrap}
+.p-rev{background:rgba(255,176,32,.14);color:var(--am);border:1px dashed rgba(255,176,32,.6)}
+.p-done{background:rgba(123,216,143,.12);color:var(--ok)}
+/* countdown */
+.cd{display:flex;gap:8px}
+.cd div{flex:1;text-align:center;background:#1a1815;border:1px solid var(--line);border-radius:12px;padding:8px 2px}
+.cd b{display:block;font:600 clamp(22px,4vw,30px) 'JetBrains Mono';font-variant-numeric:tabular-nums}
+.cd span{font:500 9.5px 'JetBrains Mono';letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.cdh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+/* layout */
+.lay{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"cd orb" "sum orb" "sum med" "strip strip" "board rail"}
+.a-cd{grid-area:cd}.a-sum{grid-area:sum}.a-orb{grid-area:orb}.a-med{grid-area:med}.a-strip{grid-area:strip}.a-board{grid-area:board;min-width:0}.a-rail{grid-area:rail;display:flex;flex-direction:column;gap:12px;min-width:0}
+@media(max-width:899px){.lay{grid-template-columns:minmax(0,1fr);grid-template-areas:"cd" "sum" "strip" "board" "med" "rail" "orb"}}
+/* summit */
+.mtn{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,#1c1712 0%,#14110e 70%)}
+.mtn svg{display:block;width:100%;height:auto}
+.mtn .cl{cursor:pointer}
+@keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}
+.tw{animation:tw 1.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.tw{animation:none;opacity:.85}}
+.mstats{display:flex;justify-content:space-around;padding:10px 4px 2px;text-align:center}
+.mstats b{display:block;font:600 22px 'JetBrains Mono'}
+/* strip */
+.strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.strip::-webkit-scrollbar{display:none}
+.fr{flex:none;width:72px;text-align:center;font-size:12px;color:var(--mute);background:none;border:1px solid transparent;border-radius:14px;padding:4px 0 6px;cursor:pointer}
+.fr svg{display:block;margin:0 auto 3px}
+.fr[aria-pressed="true"]{border-color:var(--am);color:var(--ink);background:rgba(255,176,32,.06)}
+.fr .all{width:62px;height:62px;border-radius:50%;margin:0 auto 3px;display:grid;place-items:center;border:2px dashed var(--line);font:600 13px 'JetBrains Mono';color:var(--ink)}
+/* board */
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.col{display:flex;flex-direction:column;min-width:0}
+.col .list{max-height:640px;overflow-y:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+.col.rv{border:1px dashed rgba(255,176,32,.45)}
+.card{background:#1a1815;border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;cursor:pointer;color:var(--ink)}
+.card .t{flex:1;min-width:0;font-size:13.5px;line-height:1.35}
+.card .t small{display:block;color:var(--mute);font-size:11.5px;margin-top:3px}
+.card.rev{border:1px dashed rgba(255,176,32,.55);background:rgba(255,176,32,.05)}
+.card.done .t{color:var(--soft)}
+.card .back{color:#FFD27A}
+.cwrap{position:relative}
+.cwrap .quick{position:absolute;right:8px;bottom:8px}
+.empty{color:var(--mute);font-size:13px;padding:8px 2px}
+.dots{display:none;justify-content:center;gap:6px;margin:8px 0 0}
+.dots i{width:6px;height:6px;border-radius:50%;background:#3a342d}.dots i.on{background:var(--am);width:18px;border-radius:9px}
+@media(max-width:899px){
+  .cols{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:10px;margin:0 -14px;padding:0 14px}
+  .cols::-webkit-scrollbar{display:none}
+  .cols>.col{flex:none;width:86%;scroll-snap-align:start}
+  .col .list{max-height:56vh}
+  .dots{display:flex}
+}
+/* race */
+.lane{display:flex;align-items:center;gap:8px;margin:7px 0}
+.lane b{width:72px;font-weight:500;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lane .tr{flex:1;height:8px;border-radius:99px;background:#201d19;position:relative;overflow:hidden}
+.lane .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--am),var(--co))}
+.lane .tr u{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(90deg,rgba(255,176,32,.6) 0 4px,transparent 4px 7px)}
+.lane .n{width:38px;text-align:right;font-size:12px;color:var(--mute)}
+.note{font-size:12.5px;color:var(--mute);line-height:1.5;margin:10px 0 0}
+/* medals */
+.meds{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.meds::-webkit-scrollbar{display:none}
+.medb{flex:none;width:64px;background:none;border:0;padding:0;cursor:pointer;color:var(--mute);font-size:10.5px;text-align:center}
+.medb img{width:64px;height:80px;display:block}
+.medb span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* history */
+.hist{font-size:13px;line-height:1.45}
+.hist .h{display:flex;gap:8px;padding:7px 0;border-top:1px solid #1F1B17;align-items:flex-start}
+.hist .h:first-child{border-top:0}
+.hist time{color:var(--mute);font:500 11px 'JetBrains Mono';width:46px;flex:none;padding-top:2px}
+.hist .h span{flex:1;min-width:0}
+.hist .del{color:var(--co)}
+.gone{background:rgba(255,107,74,.06);border:1px solid rgba(255,107,74,.3);border-radius:12px;padding:8px 10px;margin-bottom:10px}
+.gone .h{border-top-color:rgba(255,107,74,.15)}
+/* gate */
+.gate{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:30px 14px}
+.gate h2{margin:0;font-size:20px}
+.gate p{margin:0;color:var(--mute);max-width:46ch;line-height:1.55}
+.err{color:#FF8A70;font-size:13px}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:12.5px;margin-top:16px}
+.foot a{color:var(--am)}
+/* sheets */
+.md-back{position:fixed;inset:0;z-index:50;background:rgba(8,7,6,.78);display:flex;align-items:flex-end;justify-content:center;padding:12px;backdrop-filter:blur(4px)}
+@media(min-width:700px){.md-back{align-items:center}}
+.md{width:100%;max-width:440px;max-height:calc(100vh - 24px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.md h2{margin:0;font-size:18px}
+.md img#md-img{width:216px;height:270px}
+.md-goal{font-size:16px;font-weight:600;line-height:1.35}
+.md-sub{font-size:13px;color:var(--mute);line-height:1.5}
+.md-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.md-btns .btn{flex:1 1 120px}
+.md-msg{font-size:13px;color:var(--am);min-height:1em}
+.gd{align-items:stretch;text-align:left}
+.gd .md-btns{justify-content:stretch}
+.gd-file{display:flex;flex-direction:column;gap:2px;border:1px dashed var(--line);border-radius:12px;padding:12px;cursor:pointer;font-weight:500}
+.gd-file small{color:var(--mute);font-weight:400}
+.gd-view img{width:100%;height:auto;max-height:50vh;object-fit:contain;border-radius:12px;border:1px solid var(--line)}
+.gd-in{width:100%;min-height:44px;padding:0 12px;background:#1a1815;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-size:15px}
+.gd-back{font-size:13px;color:#FFD27A;background:rgba(255,176,32,.1);border-radius:10px;padding:8px 10px}
+.gd-head{display:flex;align-items:center;gap:10px}
 </style>
 </head>
 <body>
-
-<deepu-nav active="goals"></deepu-nav>
-
 <div class="wrap">
-  <header>
-    <div class="kicker">Friends · due 9 Dec 2027</div>
-    <h1>Health goals</h1>
+  <header class="top">
+    <div>
+      <a class="back" href="./"><b>‹</b>&nbsp;Hisaab</a>
+      <h1>Health goals</h1>
+    </div>
+    <button class="iconb" type="button" id="out" aria-label="Sign out" title="Sign out" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+    </button>
   </header>
 
-  <section class="hero" aria-label="Countdown">
-    <div class="hero-row">
-      <div><div class="big" id="days">—</div><div class="small">days to go</div></div>
-      <div><div class="tally" id="tally">—</div><div class="small" style="text-align:right">goals done</div></div>
-    </div>
-    <div class="bar" role="img" id="bar-wrap" aria-label="Overall progress"><i id="bar"></i></div>
-  </section>
-
-  <div class="gate" id="gate">
-    <h2>🔒 Private page</h2>
-    <p>The goals live in the private Hisaab sheet. Sign in with the Google account you use for Hisaab — anyone else is turned away by the Hisaab server, not by this page.</p>
-    <button class="btn" id="signin-btn" type="button">Sign in with Google</button>
-    <p class="gate-error" id="gate-error"></p>
-  </div>
-
-  <main id="main" hidden>
-    <div class="seg" role="tablist" aria-label="View" id="views" style="margin-bottom:.9rem">
-      <button type="button" role="tab" data-view="cards">Cards</button>
-      <button type="button" role="tab" data-view="list">All goals</button>
-      <button type="button" role="tab" data-view="board">Scoreboard</button>
-      <button type="button" role="tab" data-view="race">Race</button>
-      <button type="button" role="tab" data-view="deck">Players</button>
-      <button type="button" role="tab" data-view="medals">Medals</button>
-    </div>
-    <div id="people" style="display:flex;flex-direction:column;gap:.8rem"></div>
-    <form class="new-friend" id="new-friend" style="margin-top:.8rem">
-      <h2>Add a friend</h2>
-      <div class="row-form">
-        <label class="sr" for="nf-name">Friend's name</label>
-        <input id="nf-name" placeholder="Name" maxlength="40" required>
-        <label class="sr" for="nf-goal">First goal</label>
-        <input id="nf-goal" placeholder="First goal" maxlength="140" required>
-        <button class="btn" type="submit" id="nf-btn">Add</button>
+  <div class="lay">
+    <section class="panel a-cd" aria-label="Countdown to 9 December 2027">
+      <div class="cdh"><span class="lbl">Summit day · 9 Dec 2027</span><span class="lbl" id="cd-sub"></span></div>
+      <div class="cd" role="timer" aria-live="off">
+        <div><b id="cd-d">0</b><span>days</span></div>
+        <div><b id="cd-h">00</b><span>hrs</span></div>
+        <div><b id="cd-m">00</b><span>mins</span></div>
+        <div><b id="cd-s">00</b><span>secs</span></div>
       </div>
-    </form>
-  </main>
+    </section>
 
-  <div class="foot" id="foot" hidden>
-    <span>Saved to the private Hisaab sheet · <a id="sheet-link" href="./">Open Hisaab</a></span>
-    <span class="sync-note" id="sync-note" role="status"></span>
+    <section class="panel a-sum" id="gate-box">
+      <div class="gate" id="gate">
+        <h2>Sign in to see the climb</h2>
+        <p>Every friend's goals, proof and history are here. You can change only your own goals.</p>
+        <button class="btn pri" type="button" id="signin-btn">Sign in with Google</button>
+        <div class="err" id="gate-error" role="alert"></div>
+      </div>
+    </section>
+
+    <section class="panel a-sum" id="sum" aria-labelledby="sum-h" hidden>
+      <h2 id="sum-h">The climb <span class="num" id="sum-n"></span></h2>
+      <div class="mtn" id="mtn"></div>
+      <div class="mstats" id="mstats"></div>
+      <p class="note">Each friend climbs as their goals get done. Flags mark 25%, 50% and 75%. Tap a climber to see only their goals.</p>
+    </section>
+
+    <section class="panel a-orb" aria-labelledby="orb-h" hidden id="orbp">
+      <h2 id="orb-h">Team orbit</h2>
+      <div id="orb"></div>
+      <p class="note">Closer to the sun means more goals done. A dashed ring means proof is waiting for review.</p>
+    </section>
+
+    <section class="panel a-med" aria-labelledby="med-h" hidden id="medp">
+      <h2 id="med-h">Medals <span class="num" id="med-n"></span></h2>
+      <div class="meds" id="meds"></div>
+      <button class="btn sm" type="button" id="med-more" style="margin-top:8px" hidden>Show all</button>
+    </section>
+
+    <section class="panel a-strip" aria-label="Pick a friend" hidden id="stripp">
+      <div class="strip" id="strip"></div>
+    </section>
+
+    <section class="a-board" aria-labelledby="board-h" hidden id="boardp">
+      <h2 id="board-h" class="sr">Goals</h2>
+      <div class="cols" id="cols"></div>
+      <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+      <div class="note" id="sync" role="status"></div>
+    </section>
+
+    <div class="a-rail" hidden id="rail">
+      <section class="panel" aria-labelledby="race-h">
+        <h2 id="race-h">Race to 9 Dec 2027</h2>
+        <div id="race"></div>
+        <p class="note">Solid is done, striped is waiting for review.</p>
+      </section>
+      <section class="panel" aria-labelledby="hist-h">
+        <h2 id="hist-h">History <span class="num" id="hist-n"></span></h2>
+        <div id="hist" class="hist"></div>
+        <button class="btn sm" type="button" id="hist-more" style="margin-top:8px" hidden>Show more</button>
+      </section>
+    </div>
   </div>
+
+  <footer class="foot" id="foot" hidden>
+    <span>Everyone sees every goal and its proof. You change only your own, and every change is kept in History.</span>
+    <a href="./">Back to Hisaab</a>
+  </footer>
 </div>
 
 <div class="md-back" id="md" hidden>
@@ -264,9 +227,9 @@
     <div class="md-goal" id="md-goal"></div>
     <div class="md-sub" id="md-sub"></div>
     <div class="md-btns">
-      <button class="btn" type="button" id="md-share">Share</button>
-      <button class="btn ghost" type="button" id="md-save">Save image</button>
-      <button class="btn ghost" type="button" id="md-close">Close</button>
+      <button class="btn pri" type="button" id="md-share">Share</button>
+      <button class="btn" type="button" id="md-save">Save image</button>
+      <button class="btn" type="button" id="md-close">Close</button>
     </div>
     <div class="md-msg" id="md-msg" role="status"></div>
   </div>
@@ -279,301 +242,25 @@
 <script src="https://accounts.google.com/gsi/client"></script>
 <script src="assets/js/hisaab-page.js"></script>
 <script>
-/* ══════════════════════════════════════════════════════════════════
-   goals.html — friends' health goals for Dec 2027.
-   Moved from deepu-life as it was; only the data source changed: the
-   Hisaab backend reads the private Hisaab sheet, tab "Goals". The admin
-   sees every friend; anyone else on Hisaab sees only their own goals.
-   Columns:
-
-     id  person  goal  status  added  done_on
-
-     id       G-01… — stable handle; the page finds a row by it before
-              any edit or delete, so a sheet edited by hand stays safe.
-     person   the friend's name. A person's card is every row with that
-              name, in sheet order; friends are shown A to Z.
-     goal     the goal in a few words.
-     status   open | done.
-     added    YYYY-MM-DD the goal was added.
-     done_on  YYYY-MM-DD it was ticked off; blank while open.
-
-   No goal or name lives in this file — the repo is public, the Sheet
-   is shared only with its owner.
-
-   VIEWS: Cards (one card per friend), All goals (one list with All /
-   To do / Done tabs and friend chips), Scoreboard (friends ranked
-   by % done, then completed goals with dates, or all goals by friend),
-   Race (a lane per friend, runner moves toward the finish flag) and
-   Players (collectible cards that flip to show goals, gold at 100%)
-   and Medals (an emblem medal per goal: grey and locked while open,
-   gold once ticked off; earned ones can be shared or saved as a
-   2400 × 2400 PNG, drawn in the browser).
-   The chosen view is kept in localStorage under goals-view.
-
-   WHAT THIS PAGE WRITES (through the backend, logged privately): add,
-   edit, tick, delete (marks the row deleted).
-═══════════════════════════════════════════════════════════════════ */
-const SHEET_TAB      = 'Goals';
-const DEADLINE       = new Date('2027-12-09T23:59:59+05:30');
-
-let HEADER = [], ROWS = [], SHEET_GID = null, GL = null, IS_ADMIN = false;
-let openPerson = null, editing = null, busy = false;
-let view = 'cards', listTab = 'all', listWho = null, sbTab = 'done', sbWho = null, raceOpen = null;
-const flipped = new Set();
-try { const v = localStorage.getItem('goals-view'); if (['cards','list','board','race','deck','medals'].includes(v)) view = v; } catch (_){}
-
-const $ = id => document.getElementById(id);
-const esc = s => String(s == null ? '' : s)
-  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const note = m => { $('sync-note').textContent = m || ''; };
-const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-
-/* ── countdown (shown before sign-in too) ─────────────────────────── */
-function countdown(){
-  $('days').textContent = Math.max(0, Math.ceil((DEADLINE - Date.now()) / 864e5));
-}
-
-/* ── auth: the Hisaab sign-in; the Hisaab server decides who sees what ── */
-function initAuth(){
-  HA.gate($('signin-btn'), onSignedIn);
-}
-
-async function onSignedIn(){
+async function prepFile(file){
+  if (file.type === 'application/pdf'){
+    if (file.size > 4 * 1024 * 1024) throw new Error('That PDF is over 4 MB');
+    const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
+    return { mime: 'application/pdf', data, name: file.name || 'proof.pdf' };
+  }
+  if (!/^image\//.test(file.type)) throw new Error('Pick a photo or a PDF');
+  const url = URL.createObjectURL(file);
   try {
-    await load();
-    $('gate').style.display = 'none';
-    $('main').hidden = false;
-    $('foot').hidden = false;
-    if (openPerson === null && ROWS.length) openPerson = ROWS[0].person;
-    render();
-  } catch (e){
-    $('gate-error').textContent = e.message;
-  }
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('This photo type can’t be read here. Try a JPEG or a screenshot.')); i.src = url; });
+    const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const data = c.toDataURL('image/jpeg', 0.82).split(',')[1];
+    if (data.length * 0.75 > 4 * 1024 * 1024) throw new Error('That photo is still over 4 MB');
+    return { mime: 'image/jpeg', data, name: (file.name || 'proof').replace(/\.[^.]+$/, '') + '.jpg' };
+  } finally { URL.revokeObjectURL(url); }
 }
 
-/* ── read: the admin gets every friend's goals, anyone else only their own ── */
-function take(d){
-  GL = d; IS_ADMIN = !!d.all;
-  ROWS = (d.goals || []).map(g => ({ id: g.id, pid: g.pid, person: g.person, goal: g.goal,
-    done: !!g.done, status: g.status || (g.done ? 'done' : 'open'), proof: !!g.proof, note: g.note || '',
-    doneOn: g.doneOn || '', row: 0 })).filter(r => r.person && r.goal);
-}
-async function load(){ take(await HA.call('goals')); }
-
-function colLetter(i){
-  let s = '';
-  for (i = i + 1; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s;
-  return s;
-}
-const colOf = n => colLetter(HEADER.indexOf(n));
-
-/* ── render ───────────────────────────────────────────────────────── */
-function people(){
-  const map = new Map();
-  ROWS.forEach(r => { if (!map.has(r.person)) map.set(r.person, []); map.get(r.person).push(r); });
-  return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0], undefined, { sensitivity: 'base' }));
-}
-
-const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-const PEN   = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
-const BIN   = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>';
-const PLUS  = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-
-function render(){
-  countdown();
-  const total = ROWS.length, done = ROWS.filter(r => r.done).length;
-  $('tally').textContent = `${done}/${total}`;
-  const pct = total ? Math.round(done * 100 / total) : 0;
-  $('bar').style.width = pct + '%';
-  $('bar-wrap').setAttribute('aria-label', `Overall progress ${pct}%`);
-
-  document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === view)));
-  $('new-friend').hidden = view !== 'cards' || !IS_ADMIN;
-  const rb = reviewBar();
-  if (view === 'list'){ $('people').innerHTML = rb + renderList(); return; }
-  if (view === 'board'){ $('people').innerHTML = rb + renderBoard(); return; }
-  if (view === 'race'){ $('people').innerHTML = rb + renderRace(); return; }
-  if (view === 'deck'){ $('people').innerHTML = rb + renderDeck(); return; }
-  if (view === 'medals'){ $('people').innerHTML = rb + renderMedals(); return; }
-
-  $('people').innerHTML = rb + people().map(([name, goals], pi) => {
-    const d = goals.filter(g => g.done).length;
-    const p = goals.length ? Math.round(d * 100 / goals.length) : 0;
-    const isOpen = openPerson === name;
-    const rows = goals.map(g => editing === g.id ? `
-      <form class="row-form edit" data-act="save" data-id="${esc(g.id)}">
-        <label class="sr" for="ed-${esc(g.id)}">Edit goal</label>
-        <input id="ed-${esc(g.id)}" value="${esc(g.goal)}" maxlength="140" required>
-        <button class="btn" type="submit">Save</button>
-        <button class="btn ghost" type="button" data-act="cancel">Cancel</button>
-      </form>` : `
-      <div class="goal${g.done ? ' done' : ''}${g.status === 'review' ? ' review' : ''}">
-        <button class="g-main" type="button" data-act="toggle" data-id="${esc(g.id)}" aria-pressed="${g.done}">
-          <span class="box">${CHECK}</span><span class="g-text">${esc(g.goal)}${g.status === 'review' ? '<span class="rv-pill">Under review</span>' : ''}</span>
-        </button>
-        <button class="icon-btn" type="button" data-act="edit" data-id="${esc(g.id)}" aria-label="Edit goal">${PEN}</button>
-        <button class="icon-btn del" type="button" data-act="delete" data-id="${esc(g.id)}" aria-label="Delete goal">${BIN}</button>
-      </div>`).join('');
-    return `
-    <section class="person${isOpen ? ' open' : ''}">
-      <button class="p-head" type="button" data-act="open" data-p="${pi}" aria-expanded="${isOpen}">
-        <span class="ring"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
-          <circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" cx="22" cy="22" r="19" pathLength="100" stroke-dasharray="${p} 100"/></svg>
-          <b>${esc(name.charAt(0).toUpperCase())}</b></span>
-        <span><span class="p-name">${esc(name)}</span><span class="p-sub">${d} of ${goals.length} done</span></span>
-        <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
-      ${isOpen ? `<div class="p-body">${rows}
-        <form class="row-form" data-act="add" data-p="${pi}">
-          <label class="sr" for="add-${pi}">New goal for ${esc(name)}</label>
-          <input id="add-${pi}" placeholder="Add a goal for ${esc(name)}" maxlength="140" required>
-          <button class="btn sq" type="submit" aria-label="Add goal">${PLUS}</button>
-        </form></div>` : ''}
-    </section>`;
-  }).join('');
-
-  if (editing){ const el = $('ed-' + editing); if (el){ el.focus(); el.select(); } }
-}
-
-/* ── all-goals list view ──────────────────────────────────────────── */
-const AV = ['#5ee6a8','#8fd3ff','#f7c76b','#f0a274','#c4a8ff','#7ee0d2','#ffb3c7','#b9e86b'];
-const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-function niceDate(s){
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
-  return m ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` : '';
-}
-function chipRow(act, who){
-  const names = people().map(p => p[0]);
-  return `<div class="chips" role="group" aria-label="Friend">` +
-    [`<button class="chip" type="button" data-act="${act}" data-p="-1" aria-pressed="${who === null}">Everyone</button>`]
-      .concat(names.map((n, i) => `<button class="chip" type="button" data-act="${act}" data-p="${i}" aria-pressed="${who === n}">${esc(n)}</button>`))
-      .join('') + `</div>`;
-}
-function goalButton(g, ci){
-  const meta = g.done ? `${esc(g.person)} · done${g.doneOn ? ' ' + esc(niceDate(g.doneOn)) : ''}${g.proof ? ' · proof' : ''}` : g.status === 'review' ? `${esc(g.person)} · under review` : `${esc(g.person)} · open`;
-  return `<button class="lrow${g.done ? ' done' : ''}${g.status === 'review' ? ' review' : ''}" type="button" data-act="toggle" data-id="${esc(g.id)}" aria-pressed="${g.done}">
-      <span class="av" style="background:${AV[ci % AV.length]}" aria-hidden="true">${esc(g.person.charAt(0).toUpperCase())}</span>
-      <span class="l-body"><span class="l-text">${esc(g.goal)}</span><span class="l-meta">${meta}</span></span>
-      <span class="box">${CHECK}</span></button>`;
-}
-function renderList(){
-  const names = people().map(p => p[0]);
-  if (listWho !== null && !names.includes(listWho)) listWho = null;
-  const mine = ROWS.filter(g => listWho === null || g.person === listWho);
-  const n = { all: mine.length, open: mine.filter(g => !g.done).length, done: mine.filter(g => g.done).length };
-  let shown = mine.filter(g => listTab === 'all' || (listTab === 'done' ? g.done : !g.done));
-  const pos = n => names.indexOf(n);
-  shown = shown.slice().sort((a, b) => pos(a.person) - pos(b.person));
-  if (listTab === 'all') shown.sort((a, b) => a.done - b.done);
-  if (listTab === 'done') shown = shown.slice().sort((a, b) => (b.doneOn || '').localeCompare(a.doneOn || ''));
-  const tabs = [['all','All'],['open','To do'],['done','Done']].map(([k, l]) =>
-    `<button type="button" role="tab" data-act="ltab" data-k="${k}" aria-selected="${listTab === k}">${l} <span>${n[k]}</span></button>`).join('');
-  return `<div class="seg" role="tablist" aria-label="Show">${tabs}</div>${chipRow('lwho', listWho)}` +
-    (shown.length ? shown.map(g => goalButton(g, names.indexOf(g.person))).join('')
-      : `<div class="empty">${listTab === 'done' ? 'Nothing ticked off here yet.' : 'Nothing here.'}</div>`) +
-    `<div class="hint" style="text-align:center">Tap a goal to tick it off or reopen it</div>`;
-}
-
-/* ── scoreboard view ──────────────────────────────────────────────── */
-function renderBoard(){
-  const ppl = people();
-  if (sbWho !== null && !ppl.some(p => p[0] === sbWho)) sbWho = null;
-  const ranked = ppl.map(([name, gs], i) => {
-    const d = gs.filter(g => g.done).length;
-    return { name, i, d, c: gs.length, pct: gs.length ? Math.round(d * 100 / gs.length) : 0 };
-  }).sort((a, b) => b.pct - a.pct || b.d - a.d || a.i - b.i);
-  const board = ranked.map((p, r) => `
-    <button class="sb-row" type="button" data-act="sbwho" data-p="${p.i}" aria-pressed="${sbWho === p.name}">
-      <span class="sb-rank">${r + 1}</span><span class="sb-name">${esc(p.name)}</span>
-      <span class="sb-bar" aria-hidden="true"><i style="width:${p.pct}%"></i></span>
-      <span class="sb-frac">${p.d}/${p.c}</span></button>`).join('');
-  const tabs = [['done','Completed'],['all','All goals']].map(([k, l]) =>
-    `<button type="button" role="tab" data-act="sbtab" data-k="${k}" aria-selected="${sbTab === k}">${l}</button>`).join('');
-  const clear = sbWho !== null ? `<button class="btn ghost" type="button" data-act="sbclear" aria-label="Show everyone">${esc(sbWho)} ✕</button>` : '';
-  let body;
-  if (sbTab === 'done'){
-    const feed = ROWS.filter(g => g.done && (sbWho === null || g.person === sbWho))
-      .sort((a, b) => (b.doneOn || '').localeCompare(a.doneOn || ''));
-    body = feed.length ? feed.map(g => `
-      <div class="feed-item"><div class="feed-dot" aria-hidden="true"><i></i><b></b></div>
-        <div class="feed-body"><div class="l-body"><span class="l-text">${esc(g.goal)}</span>
-          <span class="l-meta">${esc(g.person)}${g.doneOn ? ' · done ' + esc(niceDate(g.doneOn)) : ''}${g.proof ? ' · proof' : ''}</span></div>
-          <button class="btn ghost" type="button" data-act="toggle" data-id="${esc(g.id)}" aria-label="Open ${esc(g.goal)}">${g.proof ? 'Proof' : 'Open'}</button></div></div>`).join('')
-      : `<div class="empty">No goals ticked off yet. Switch to All goals to tick one.</div>`;
-  } else {
-    body = ppl.filter(([n]) => sbWho === null || n === sbWho).map(([n, gs], i) => {
-      const ci = ppl.findIndex(p => p[0] === n);
-      return `<div class="grp-h">${esc(n)} · ${gs.filter(g => g.done).length}/${gs.length}</div>` + gs.map(g => goalButton(g, ci)).join('');
-    }).join('');
-  }
-  return `<div class="board">${board}<div class="hint">Tap a name to see only their goals</div></div>
-    <div class="sb-ctrl"><div class="seg" role="tablist" aria-label="Show">${tabs}</div>${clear}</div>${body}`;
-}
-
-/* ── race view: a lane per friend, runner moves by share done ───── */
-function stats(){
-  return people().map(([name, gs], i) => {
-    const d = gs.filter(g => g.done).length;
-    return { name, gs, i, d, c: gs.length, pct: gs.length ? Math.round(d * 100 / gs.length) : 0 };
-  });
-}
-function goalRow(g){
-  return `<div class="goal${g.done ? ' done' : ''}${g.status === 'review' ? ' review' : ''}">
-    <button class="g-main" type="button" data-act="toggle" data-id="${esc(g.id)}" aria-pressed="${g.done}">
-      <span class="box">${CHECK}</span><span class="g-text">${esc(g.goal)}${g.status === 'review' ? '<span class="rv-pill">Under review</span>' : ''}</span></button></div>`;
-}
-function renderRace(){
-  const st = stats();
-  const ranked = st.slice().sort((a, b) => b.pct - a.pct || b.d - a.d || a.i - b.i);
-  const place = new Map(ranked.map((x, r) => [x.name, r + 1]));
-  const medal = ['#e0a800', '#9aa7a0', '#c0763a'];
-  const lead = ranked.length && ranked[0].d > 0 ? `${esc(ranked[0].name)} is in front.` : 'Nobody has ticked a goal yet.';
-  return `<div class="race-sub">Every goal ticked moves a runner closer to the 9 Dec 2027 flag. ${lead}</div>
-    <div class="race-ends" aria-hidden="true"><span>Start</span><span>Finish</span></div>` +
-    st.map(p => {
-      const pl = place.get(p.name), open = raceOpen === p.name;
-      return `<section class="lane">
-        <button class="lane-h" type="button" data-act="race" data-p="${p.i}" aria-expanded="${open}"
-          aria-label="${esc(p.name)}, ${p.d} of ${p.c} done, place ${pl}">
-          <span class="lane-who"><b>${esc(p.name)}</b><small>${p.d}/${p.c} done</small></span>
-          <span class="track" aria-hidden="true"><span class="trail" style="width:${p.pct}%"></span><span class="flag"></span>
-            <span class="runner" style="left:${p.pct}%;transform:translateX(-${p.pct}%);background:${AV[p.i % AV.length]}">${esc(p.name.charAt(0).toUpperCase())}</span></span>
-          <span class="place" style="${pl <= 3 && p.d ? 'color:' + medal[pl - 1] : ''}">#${pl}</span>
-        </button>
-        ${open ? `<div class="lane-body">${p.gs.map(goalRow).join('')}</div>` : ''}
-      </section>`;
-    }).join('') + `<div class="hint" style="text-align:center">Tap a lane to see and tick that friend's goals</div>`;
-}
-
-/* ── player cards view: flip a card to tick its goals ──────────────── */
-const FLIP = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>';
-function renderDeck(){
-  return `<div class="race-sub">Tap a card to flip it and tick goals. A card turns gold when every goal is done.</div><div class="deck">` +
-    stats().map(p => {
-      const gold = p.c > 0 && p.d === p.c, rising = !gold && p.pct >= 50;
-      const tag = gold ? 'Gold' : rising ? 'Rising' : 'Rookie';
-      const on = flipped.has(p.name);
-      return `<div class="pc${gold ? ' gold' : ''}${rising ? ' rising' : ''}${on ? ' flipped' : ''}"><div class="pc-in">
-        <button class="pc-front" type="button" data-act="flip" data-p="${p.i}" aria-label="${esc(p.name)}, ${p.d} of ${p.c} goals done. Flip to see goals">
-          <span class="pc-top"><span class="pc-tag">${tag}</span><span>#${String(p.i + 1).padStart(2, '0')}</span></span>
-          <span class="pc-art" style="background:${AV[p.i % AV.length]}" aria-hidden="true">${esc(p.name.charAt(0).toUpperCase())}</span>
-          <span class="pc-name">${esc(p.name)}</span>
-          <span class="pips" aria-hidden="true">${p.gs.map(g => `<i class="${g.done ? 'on' : ''}"></i>`).join('')}</span>
-          <span class="pc-foot"><span>${p.d}/${p.c} goals</span><span class="pc-tag">${p.pct}%</span></span>
-        </button>
-        <div class="pc-back">
-          <div class="pc-bh"><b>${esc(p.name)}</b><button class="icon-btn" type="button" data-act="flip" data-p="${p.i}" aria-label="Flip ${esc(p.name)}'s card back">${FLIP}</button></div>
-          <div class="pc-list">${p.gs.map(goalRow).join('')}</div>
-        </div></div></div>`;
-    }).join('') + `</div>`;
-}
-
-/* ── medals view: one emblem medal per goal ───────────────────────────
-   Grey and locked while a goal is open; gold, with the friend's colour,
-   once it is ticked off. The goal is engraved on the rim, the name sits
-   on a scroll and the done date is on the bottom rim. An earned medal
-   can be shared or saved as a 2400 × 2400 PNG. The emblem is picked
-   from words in the goal; anything else gets a star. */
 const EMB = {
   run: '<g fill="none" stroke="S" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="58" cy="16" r="8" fill="S" stroke="none"/><path d="M54 30 L46 56 L30 68 M46 56 L60 72 L54 92 M51 38 L66 48 L78 42 M51 38 L36 47 L26 41"/></g>',
   heart: '<path d="M50 88 C18 66 8 46 16 31 C24 17 43 19 50 33 C57 19 76 17 84 31 C92 46 82 66 50 88 Z" fill="S"/><path d="M14 54 L33 54 L39 42 L47 68 L55 30 L61 54 L86 54" fill="none" stroke="K" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -605,7 +292,7 @@ const DEADLINE_TXT = 'BY 9 DEC 2027';
 let medWho = null, medalOpen = null, medalWasEarned = false;
 
 function medalSvg(g, ci, opts = {}){
-  const won = g.done, f = won ? GOLD : LOCKED, color = won ? AV[ci % AV.length] : '#2c3a33';
+  const won = g.done, f = won ? GOLD : LOCKED, color = won ? C[Math.max(0, ci) % C.length] : '#2c3a33';
   const grad = (id, st, x2, y2) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${x2}" y2="${y2}">` +
     st.map((c, i) => `<stop offset="${(i / (st.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('') + '</linearGradient>';
   const FONT = 'font-family="Helvetica, Arial, sans-serif" font-weight="700"';
@@ -648,26 +335,8 @@ function medalSvg(g, ci, opts = {}){
     lock + sheen + '</svg>';
 }
 const svgUri = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-const ciOf = name => people().findIndex(p => p[0] === name);
+const ciOf = name => TEAM.findIndex(t => t.name === name);
 const stillPref = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-
-function renderMedals(){
-  const ppl = people();
-  if (medWho !== null && !ppl.some(p => p[0] === medWho)) medWho = null;
-  const won = ROWS.filter(g => g.done).length;
-  const body = ppl.map(([name, gs], ci) => {
-    if (medWho !== null && name !== medWho) return '';
-    const list = gs.slice().sort((a, b) => b.done - a.done);
-    const d = gs.filter(g => g.done).length;
-    return `<div class="grp-h">${esc(name)} · ${d} of ${gs.length} earned</div><div class="med-grid">` +
-      list.map(g => `<button class="med ${g.done ? 'earned' : 'locked'}" type="button" data-act="medal" data-id="${esc(g.id)}"
-          aria-label="${esc(g.goal)}, ${g.done ? 'medal earned' + (g.doneOn ? ' ' + esc(niceDate(g.doneOn)) : '') : 'locked until done'}">
-          <img src="${svgUri(medalSvg(g, ci))}" alt="" width="240" height="300" loading="lazy">
-          <small>${esc(g.goal)}</small></button>`).join('') + '</div>';
-  }).join('');
-  return `<div class="race-sub">Every goal has a medal waiting. It turns gold the day the goal is ticked off. ${won} of ${ROWS.length} earned so far.</div>
-    ${chipRow('mwho', medWho)}${body}<div class="hint" style="text-align:center">Tap a medal to see it big, share it or save it</div>`;
-}
 
 function openMedal(id, fresh){
   const g = byId(id); if (!g) return;
@@ -678,7 +347,7 @@ function openMedal(id, fresh){
   $('md-img').src = svgUri(medalSvg(g, ci, { shine: !stillPref() }));
   $('md-img').alt = g.done ? `Gold medal for ${g.person}: ${g.goal}${when ? ', done ' + when : ''}` : `Locked medal for ${g.person}: ${g.goal}`;
   $('md-goal').textContent = g.goal;
-  $('md-sub').textContent = g.done ? `Earned by ${g.person}${when ? ' on ' + when : ''}` : `It turns gold when ${g.person} ticks this goal off, by 9 Dec 2027.`;
+  $('md-sub').textContent = g.done ? `Earned by ${g.person}${when ? ' on ' + when : ''}` : `It turns gold when this goal is done, by 9 Dec 2027.`;
   $('md-share').hidden = !g.done; $('md-save').hidden = !g.done;
   $('md-msg').textContent = '';
   $('md').hidden = false;
@@ -686,7 +355,7 @@ function openMedal(id, fresh){
 }
 function closeMedal(){
   $('md').hidden = true;
-  const back = medalOpen && document.querySelector(`.med[data-id="${CSS.escape(medalOpen)}"]`);
+  const back = medalOpen && document.querySelector(`[data-medal="${CSS.escape(medalOpen)}"]`);
   medalOpen = null;
   if (back) back.focus();
 }
@@ -702,7 +371,7 @@ function medalFile(g){
       const cv = document.createElement('canvas'); cv.width = SIZE; cv.height = SIZE;
       const cx = cv.getContext('2d');
       const bg = cx.createRadialGradient(SIZE / 2, SIZE * .4, 0, SIZE / 2, SIZE * .4, SIZE * .75);
-      bg.addColorStop(0, '#1b2c23'); bg.addColorStop(1, '#0a0f0d');
+      bg.addColorStop(0, '#2a2016'); bg.addColorStop(1, '#11100E');
       cx.fillStyle = bg; cx.fillRect(0, 0, SIZE, SIZE);
       cx.drawImage(img, (SIZE - W) / 2, (SIZE - H) / 2, W, H);
       URL.revokeObjectURL(url);
@@ -740,138 +409,389 @@ async function shareMedal(save){
   }
 }
 
-/* ── writes ───────────────────────────────────────────────────────── */
+
+/* ══════════════════════════════════════════════════════════════════
+   goals.html: friends' health goals, due 9 Dec 2027.
+   No goal or name lives in this file. The repo is public; everything
+   comes from the Hisaab backend after a Google sign-in, and the backend
+   checks the person against the People tab of the private Hisaab sheet.
+
+   Rules (Sai, 18 Dec 2026): everyone on Hisaab sees every friend's goals,
+   proof and the goal history; only the goal's owner (or Sai) can change
+   it; a delete only marks the row deleted, and the owner or Sai can
+   restore it. Proof sends a goal Under review until Sai approves it.
+
+   Views on one page: live countdown, the Summit (each friend climbs as
+   goals get done), team orbit, a ring per friend (tap to filter), the
+   To do / Under review / Done board, race lanes, medals and history.
+═══════════════════════════════════════════════════════════════════ */
+const DEADLINE = new Date('2027-12-09T23:59:59+05:30');
+const C = ['#FFB020','#FF6B4A','#F7C76B','#FF9466','#E3D8C4','#FFD27A','#D98A4A','#F2A65A'];
+let ROWS = [], TEAM = [], DELETED = [], HIST = [], PEOPLE = [], IS_ADMIN = false, ME = '';
+let WHO = null, busy = false, medAll = false, histAll = false, slide = 0;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const byId = id => ROWS.find(r => r.id === id);
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function niceDate(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '').replace(/^'/, ''));
+  return m ? `${+m[3]} ${MON[+m[2] - 1]} ${m[1]}` : '';
+}
+function shortWhen(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(String(s || '').replace(/^'/, ''));
+  if (!m) return '';
+  const t = new Date(), today = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+  if (`${m[1]}-${m[2]}-${m[3]}` === today && m[4]) return `${m[4]}:${m[5]}`;
+  return `${+m[3]} ${MON[+m[2] - 1]}`;
+}
+const pct = t => t.total ? t.done / t.total : 0;
+const colOf = pid => { const i = TEAM.findIndex(t => t.pid === pid); return C[(i < 0 ? 0 : i) % C.length]; };
+const nameOf = pid => { const t = TEAM.find(x => x.pid === pid) || PEOPLE.find(x => x.id === pid); return t ? (t.name || '') : ''; };
+const av = (pid, name, s = 28) => `<span class="av" style="width:${s}px;height:${s}px;background:${colOf(pid)};font-size:${Math.round(s * .43)}px" aria-hidden="true">${esc(String(name || '?')[0])}</span>`;
+const canEdit = g => IS_ADMIN || (g && g.pid === ME);
+const shown = () => ROWS.filter(r => !WHO || r.pid === WHO);
+const sync = m => { $('sync').textContent = m || ''; };
 
-function pidOf(person){
-  const k = String(person).trim().toLowerCase();
-  const r = ROWS.find(x => x.person.trim().toLowerCase() === k);
-  if (r) return r.pid;
-  const p = ((GL && GL.people) || []).find(x => String(x.name).trim().toLowerCase() === k || String(x.id).toLowerCase() === k);
-  if (p) return p.id;
-  throw new Error(`${person} is not on the Hisaab People list`);
+/* ── countdown, shown before sign-in too ─────────────────────────── */
+function tick(){
+  let s = Math.max(0, Math.floor((DEADLINE - Date.now()) / 1000));
+  const d = Math.floor(s / 86400); s %= 86400;
+  const p = n => String(n).padStart(2, '0');
+  $('cd-d').textContent = d; $('cd-h').textContent = p(Math.floor(s / 3600));
+  $('cd-m').textContent = p(Math.floor(s % 3600 / 60)); $('cd-s').textContent = p(s % 60);
+  $('cd-sub').textContent = 'India time';
 }
 
-async function addGoal(person, goal){
-  take(await HA.call('addGoal', { pid: pidOf(person), goal }));
+/* ── sign-in and data ─────────────────────────────────────────────── */
+function take(d){
+  IS_ADMIN = !!d.all; ME = String(d.me || '');
+  ROWS = (d.goals || []).map(g => ({ id: g.id, pid: g.pid, person: g.person, goal: g.goal,
+    done: g.status === 'done' || !!g.done, status: g.status || (g.done ? 'done' : 'open'), proof: !!g.proof,
+    note: g.note || '', added: g.added || '', doneOn: g.doneOn || '' })).filter(r => r.person && r.goal);
+  PEOPLE = (d.people || []).filter(p => p.id && p.name);
+  const order = [];
+  (d.team || []).forEach(t => order.push({ pid: t.pid, name: t.name || nameOf(t.pid) }));
+  ROWS.forEach(r => { if (!order.find(t => t.pid === r.pid)) order.push({ pid: r.pid, name: r.person }); });
+  TEAM = order.map(t => {
+    const mine = ROWS.filter(r => r.pid === t.pid);
+    return { pid: t.pid, name: t.name || (mine[0] || {}).person || '', total: mine.length,
+      done: mine.filter(r => r.status === 'done').length, review: mine.filter(r => r.status === 'review').length };
+  }).filter(t => t.total);
+  DELETED = d.deleted || []; HIST = d.history || [];
+  if (WHO && !TEAM.find(t => t.pid === WHO)) WHO = null;
+}
+async function load(){ take(await HA.call('goals')); }
+async function onSignedIn(){
+  try {
+    await load();
+    $('gate-box').hidden = true;
+    ['sum','orbp','medp','stripp','boardp','rail','foot','out'].forEach(id => $(id).hidden = false);
+    render();
+  } catch (e){ $('gate-error').textContent = e.message; }
 }
 
-async function toggle(id){
-  const r = byId(id);
-  if (!r) throw new Error('that goal is no longer in the sheet');
-  take(await HA.call('tickGoal', { id, done: !r.done }));
+/* ── the Summit ───────────────────────────────────────────────────── */
+const RT = [[80,398],[520,372],[215,318],[420,262],[262,208],[385,168],[300,128],[345,98],[330,68]];
+const SEG = RT.slice(1).map((p, i) => Math.hypot(p[0] - RT[i][0], p[1] - RT[i][1])), LEN = SEG.reduce((a, b) => a + b, 0);
+function along(f){
+  let d = Math.max(0, Math.min(1, f)) * LEN;
+  for (let i = 0; i < SEG.length; i++){
+    if (d <= SEG[i]){ const k = d / SEG[i]; return [RT[i][0] + (RT[i+1][0] - RT[i][0]) * k, RT[i][1] + (RT[i+1][1] - RT[i][1]) * k]; }
+    d -= SEG[i];
+  }
+  return RT[RT.length - 1];
+}
+function summit(){
+  const rv = ROWS.filter(r => r.status === 'review').length;
+  let s = `<svg viewBox="0 0 600 420" role="img" aria-labelledby="mt-t"><title id="mt-t">${esc(summitText())}</title><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2f24"/><stop offset="1" stop-color="#1d1915"/></linearGradient><linearGradient id="mg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a231c"/><stop offset="1" stop-color="#17140f"/></linearGradient></defs>`;
+  for (let i = 0; i < 40; i++){ const x = (i * 137) % 600, y = (i * 53) % 140; s += `<circle cx="${x}" cy="${y}" r="${i % 5 ? 0.8 : 1.3}" fill="#E3D8C4" opacity=".35"/>`; }
+  s += `<polygon points="0,420 90,250 160,300 230,200 300,280 380,180 470,260 540,200 600,240 600,420" fill="url(#mg2)" opacity=".8"/>`;
+  s += `<polygon points="0,420 110,320 170,340 330,60 440,262 500,226 600,420" fill="url(#mg)"/>`;
+  s += `<polygon points="330,60 296,120 312,114 324,130 342,110 356,122 364,104" fill="#F7F1E6" opacity=".16"/>`;
+  s += `<polyline points="${RT.map(p => p.join(',')).join(' ')}" fill="none" stroke="#B8AE9C" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 6"/>`;
+  [0.25, 0.5, 0.75].forEach(f => { const [x, y] = along(0.08 + f * 0.92).map(Math.round), r = x > 300;
+    s += `<g opacity=".7"><line x1="${x}" y1="${y}" x2="${x}" y2="${y-16}" stroke="#B8AE9C" stroke-width="1.5"/><polygon points="${x},${y-16} ${x + (r ? 9 : -9)},${y-13} ${x},${y-10}" fill="#B8AE9C"/></g>`; });
+  s += `<line x1="330" y1="68" x2="330" y2="28" stroke="#F7F1E6" stroke-width="2"/><polygon points="330,28 362,36 330,44" fill="#FF6B4A"/><text x="368" y="42" font-family="JetBrains Mono" font-size="11" fill="#F7F1E6">9 Dec 2027</text>`;
+  s += `<g transform="translate(26,352)"><polygon points="0,40 26,0 52,40" fill="#FFB020"/><polygon points="20,40 26,22 32,40" fill="#11100E"/>${rv ? `<circle cx="50" cy="2" r="11" fill="#FF6B4A"/><text x="50" y="6" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#11100E">${rv}</text>` : ''}</g>`;
+  s += `<text x="22" y="410" font-family="JetBrains Mono" font-size="10" fill="#FFB020">BASE CAMP</text>`;
+  // friends with the same progress climb together as one group
+  const groups = [];
+  TEAM.forEach(t => { const p = Math.round(pct(t) * 100) / 100; let g = groups.find(x => x.p === p); if (!g) groups.push(g = { p, list: [] }); g.list.push(t); });
+  groups.sort((a, b) => a.p - b.p);
+  let last = -1, rings = '';
+  const gap = Math.min(0.11, 0.9 / Math.max(1, groups.length - 1));
+  groups.forEach(g => {
+    const at = Math.max(0.08 + g.p * 0.92, last + gap); last = at;
+    const [x, y] = along(Math.min(1, at)), on = WHO && g.list.some(t => t.pid === WHO);
+    const one = g.list.length === 1, rev = g.list.some(t => t.review);
+    const shown = g.list.slice(0, 3), more = g.list.length - shown.length, step = 15;
+    const w0 = x - (shown.length - 1 + (more ? 1 : 0)) * step / 2;
+    let a = `<g class="cl" data-climb="${one ? esc(g.list[0].pid) : ''}"${WHO && !on ? ' opacity=".45"' : ''}>`;
+    shown.forEach((t, i) => { const cx = w0 + i * step;
+      a += `<circle cx="${cx}" cy="${y}" r="11" fill="${colOf(t.pid)}" stroke="${on && t.pid === WHO ? '#F7F1E6' : '#11100E'}" stroke-width="2"/><text x="${cx}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="600" fill="#11100E">${esc(t.name[0])}</text>`; });
+    if (more){ const cx = w0 + shown.length * step; a += `<circle cx="${cx}" cy="${y}" r="11" fill="#2B2621" stroke="#11100E" stroke-width="2"/><text x="${cx}" y="${y + 4}" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="#F7F1E6">+${more}</text>`; }
+    const right = w0 + (shown.length - 1 + (more ? 1 : 0)) * step;
+    const label = one ? g.list[0].name : g.list.length === 2 ? `${g.list[0].name} & ${g.list[1].name}` : `${g.list.length} friends`;
+    a += `<text x="${Math.max(60, Math.min(560, (w0 + right) / 2))}" y="${y - 19}" text-anchor="middle" font-size="11" fill="#E3D8C4">${esc(label)} · ${Math.round(g.p * 100)}%</text>`;
+    a += `<rect x="${w0 - 14}" y="${y - 32}" width="${right - w0 + 28}" height="46" fill="transparent"/></g>`;
+    s += a;
+    if (rev) rings += `<rect x="${w0 - 16}" y="${y - 16}" width="${right - w0 + 32}" height="32" rx="16" fill="none" stroke="#FFB020" stroke-dasharray="3 3" class="tw"/>`;
+  });
+  return s + rings + '</svg>';
+}
+function summitText(){
+  const top = TEAM.slice().sort((a, b) => pct(b) - pct(a))[0];
+  const dn = ROWS.filter(r => r.status === 'done').length;
+  return `Mountain: ${dn} of ${ROWS.length} goals done.` + (top && top.done ? ` ${top.name} is highest at ${Math.round(pct(top) * 100)}%.` : ' Everyone is at base camp.');
 }
 
-async function saveEdit(id, text){
-  take(await HA.call('editGoal', { id, goal: text }));
+/* ── team orbit ───────────────────────────────────────────────────── */
+function orbit(){
+  const size = 300, c = size / 2, n = TEAM.length || 1;
+  const tot = ROWS.length, dn = ROWS.filter(r => r.status === 'done').length;
+  let s = `<svg viewBox="0 0 ${size} ${size}" width="100%" style="max-width:340px;display:block;margin:0 auto" role="img" aria-label="${dn} of ${tot} goals done"><defs><radialGradient id="sun"><stop offset="0" stop-color="#FFD27A"/><stop offset=".6" stop-color="#FFB020"/><stop offset="1" stop-color="#FF6B4A"/></radialGradient></defs>`;
+  [0.30,0.52,0.74,0.92].forEach(k => s += `<circle cx="${c}" cy="${c}" r="${c * k * 0.9}" fill="none" stroke="#2B2621"${k === 0.92 ? ' stroke-dasharray="2 5"' : ''}/>`);
+  s += `<circle cx="${c}" cy="${c}" r="${c * 0.22}" fill="url(#sun)"/>`;
+  s += `<text x="${c}" y="${c - 2}" text-anchor="middle" font-family="JetBrains Mono" font-size="20" fill="#11100E" font-weight="600">${dn}/${tot}</text>`;
+  s += `<text x="${c}" y="${c + 15}" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#11100E">goals done</text>`;
+  TEAM.forEach((t, i) => {
+    const r = c * 0.9 * (0.92 - 0.62 * pct(t)), a = (i / n) * Math.PI * 2 - Math.PI / 2, x = c + r * Math.cos(a), y = c + r * Math.sin(a);
+    const dim = WHO && WHO !== t.pid;
+    s += `<g class="cl" data-climb="${esc(t.pid)}"${dim ? ' opacity=".4"' : ''}>`;
+    s += `<circle cx="${x}" cy="${y}" r="13" fill="${colOf(t.pid)}" stroke="${WHO === t.pid ? '#F7F1E6' : '#11100E'}" stroke-width="2"/>`;
+    if (t.review) s += `<circle cx="${x}" cy="${y}" r="18" fill="none" stroke="#FFB020" stroke-dasharray="3 3" class="tw"/>`;
+    s += `<text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="600" fill="#11100E">${esc(t.name[0])}</text>`;
+    s += `<text x="${x}" y="${y + 29}" text-anchor="middle" font-size="10" fill="#B8AE9C">${esc(t.name)}</text></g>`;
+  });
+  return s + '</svg>';
 }
 
-async function remove(id){
-  take(await HA.call('deleteGoal', { id }));
+/* ── ring strip: tap a friend to filter ───────────────────────────── */
+function ring(t){
+  const R = 26, L = 2 * Math.PI * R, p = pct(t), q = t.total ? t.review / t.total : 0;
+  return `<button class="fr" type="button" data-who="${esc(t.pid)}" aria-pressed="${WHO === t.pid}"><svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="${R}" fill="none" stroke="#2B2621" stroke-width="5"/>
+    ${p ? `<circle cx="31" cy="31" r="${R}" fill="none" stroke="#FFB020" stroke-width="5" stroke-dasharray="${(L * p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 31 31)" stroke-linecap="round"/>` : ''}
+    ${q ? `<circle cx="31" cy="31" r="${R}" fill="none" stroke="#FFB020" stroke-opacity=".45" stroke-width="5" stroke-dasharray="0 ${(L * p + 3).toFixed(1)} ${Math.max(1, L * q - 3).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 31 31)"/>` : ''}
+    <circle cx="31" cy="31" r="17" fill="${colOf(t.pid)}"/><text x="31" y="36" text-anchor="middle" font-weight="600" font-size="14" fill="#11100E">${esc(t.name[0])}</text></svg>${esc(t.name)}<br><span class="num" style="font-size:11px">${t.done}/${t.total}${t.review ? ' · ' + t.review + ' ⧗' : ''}</span></button>`;
+}
+function strip(){
+  const dn = ROWS.filter(r => r.status === 'done').length;
+  return `<button class="fr" type="button" data-who="" aria-pressed="${!WHO}"><div class="all">${dn}/${ROWS.length}</div>Everyone</button>` + TEAM.map(ring).join('');
 }
 
-/* One write at a time; the page redraws from what the sheet says. */
-async function run(fn){
+/* ── board ────────────────────────────────────────────────────────── */
+function card(g){
+  const k = g.status === 'review' ? 'rev' : g.status === 'done' ? 'done' : '';
+  let sub = esc(g.person);
+  if (g.status === 'done') sub += ` · done ${esc(shortWhen(g.doneOn)) || ''}${g.proof ? ' · 📎 proof' : ''} · 🏅`;
+  else if (g.status === 'review') sub += ' · 📎 proof sent';
+  else if (g.note) sub += ` · <span class="back">sent back: ${esc(g.note)}</span>`;
+  else if (g.proof) sub += ' · 📎 proof';
+  if (canEdit(g) && !IS_ADMIN) sub += ' · yours';
+  let h = `<div class="cwrap"><button class="card ${k}" type="button" data-open="${esc(g.id)}">${av(g.pid, g.person, 26)}<span class="t">${esc(g.goal)}<small>${sub}</small></span></button>`;
+  if (IS_ADMIN && g.status === 'review') h += `<div style="display:flex;gap:6px;margin:6px 0 0 36px"><button class="btn sm pri" type="button" data-approve="${esc(g.id)}">Approve</button><button class="btn sm" type="button" data-open="${esc(g.id)}">See proof</button></div>`;
+  return h + '</div>';
+}
+function col(key, title, list, extra){
+  return `<div class="panel col${key === 'review' ? ' rv' : ''}" data-col="${key}"><h2>${title} <span class="num">${list.length}</span>${extra || ''}</h2>
+    <div class="list">${list.length ? list.map(card).join('') : `<div class="empty">${key === 'review' ? 'No proof waiting.' : key === 'done' ? 'Nothing done yet. The first medal is up for grabs.' : 'Nothing left to do.'}</div>`}</div></div>`;
+}
+function board(){
+  const L = shown();
+  const canAdd = IS_ADMIN || TEAM.some(t => t.pid === ME) || PEOPLE.some(p => p.id === ME);
+  const add = canAdd ? `<button class="btn sm" type="button" data-add="1">+ Add</button>` : '';
+  const done = L.filter(r => r.status === 'done').sort((a, b) => String(b.doneOn).localeCompare(String(a.doneOn)));
+  return col('open', 'To do', L.filter(r => r.status === 'open'), add) + col('review', 'Under review', L.filter(r => r.status === 'review')) + col('done', 'Done', done);
+}
+
+/* ── race ─────────────────────────────────────────────────────────── */
+function race(){
+  return TEAM.slice().sort((a, b) => pct(b) - pct(a) || b.review - a.review).map(t => {
+    const p = pct(t) * 100, q = t.total ? t.review / t.total * 100 : 0;
+    return `<div class="lane"${WHO && WHO !== t.pid ? ' style="opacity:.45"' : ''}><b>${esc(t.name)}</b><span class="tr"><i style="width:${p.toFixed(1)}%"></i>${q ? `<u style="left:${p.toFixed(1)}%;width:${q.toFixed(1)}%"></u>` : ''}</span><span class="n num">${t.done}/${t.total}</span></div>`;
+  }).join('');
+}
+
+/* ── medals ───────────────────────────────────────────────────────── */
+function medals(){
+  const L = shown().slice().sort((a, b) => (b.done - a.done) || String(b.doneOn).localeCompare(String(a.doneOn)));
+  const cap = medAll ? L.length : 10;
+  $('med-n').textContent = `${L.filter(r => r.done).length} earned`;
+  $('med-more').hidden = L.length <= 10;
+  $('med-more').textContent = medAll ? 'Show fewer' : `Show all ${L.length}`;
+  return L.slice(0, cap).map(g => `<button class="medb" type="button" data-medal="${esc(g.id)}" aria-label="${g.done ? 'Gold medal' : 'Locked medal'}: ${esc(g.person)}, ${esc(g.goal)}"><img alt="" loading="lazy" src="${svgUri(medalSvg(g, ciOf(g.person), { w: 64, h: 80 }))}"><span>${esc(g.person)}</span></button>`).join('');
+}
+
+/* ── history ──────────────────────────────────────────────────────── */
+const VERB = [
+  [/^goal add/i, 'added'], [/^goal edit/i, 'changed'], [/^goal done with proof/i, 'marked done with proof:'],
+  [/^goal done/i, 'marked done:'], [/^goal sent for review/i, 'sent proof for'], [/^goal proof added/i, 'added proof to'],
+  [/^goal approved/i, 'approved'], [/^goal sent back/i, 'sent back'], [/^goal reopened/i, 'reopened'],
+  [/^goal delete/i, 'deleted'], [/^goal restore/i, 'restored']];
+function histLine(h){
+  const m = /^(G-\d+)\s+([^:]+):\s*([\s\S]*)$/.exec(h.detail || '');
+  const v = (VERB.find(x => x[0].test(h.action)) || [0, h.action.replace(/^goal\s*/i, '') || 'changed'])[1];
+  const who = m ? m[2].trim() : '', goal = m ? m[3].trim() : (h.detail || '');
+  const own = who && who === h.by;
+  let t = `<b>${esc(h.by)}</b> ${esc(v)} ${who ? (own ? 'their own' : esc(who) + '’s') : ''} “${esc(goal)}”`;
+  const now = /\(now: ([\s\S]*)\)$/.exec(h.action), was = /\(was: ([\s\S]*)\)$/.exec(h.action);
+  if (now) t += ` to “${esc(now[1])}”`;
+  else if (was && was[1] !== goal) t += ` (was “${esc(was[1])}”)`;
+  const note = /^goal sent back:\s*([\s\S]+)$/i.exec(h.action);
+  if (note) t += `: ${esc(note[1])}`;
+  return `<div class="h"><time>${esc(shortWhen(h.at))}</time><span${/delete/i.test(h.action) ? ' class="del"' : ''}>${t}</span></div>`;
+}
+function history(){
+  const gone = DELETED.filter(g => !WHO || g.pid === WHO);
+  let s = '';
+  if (gone.length) s += `<div class="gone"><div class="lbl" style="margin-bottom:4px">Deleted goals · ${gone.length}</div>` + gone.map(g =>
+    `<div class="h"><span><b>${esc(g.person)}</b>: “${esc(g.goal)}”<br><small style="color:var(--mute)">deleted by ${esc(g.by)}${g.at ? ' · ' + esc(shortWhen(g.at)) : ''}</small></span>${g.canRestore ? `<button class="btn sm" type="button" data-restore="${esc(g.id)}">Restore</button>` : ''}</div>`).join('') + '</div>';
+  const H = HIST.filter(h => { if (!WHO) return true; const m = /^G-\d+\s+([^:]+):/.exec(h.detail || ''); return m && m[1].trim() === nameOf(WHO); });
+  $('hist-n').textContent = H.length ? `${H.length}${HIST.length >= 80 && !WHO ? '+' : ''}` : '';
+  const cap = histAll ? H.length : 8;
+  $('hist-more').hidden = H.length <= 8;
+  $('hist-more').textContent = histAll ? 'Show fewer' : 'Show more';
+  s += H.length ? H.slice(0, cap).map(histLine).join('') : '<div class="empty">No changes yet.</div>';
+  return s;
+}
+
+/* ── render ───────────────────────────────────────────────────────── */
+function render(){
+  const dn = ROWS.filter(r => r.status === 'done').length, rv = ROWS.filter(r => r.status === 'review').length;
+  $('mtn').innerHTML = summit();
+  $('sum-n').textContent = `${dn}/${ROWS.length} done`;
+  const days = Math.max(0, Math.ceil((DEADLINE - Date.now()) / 864e5));
+  $('mstats').innerHTML = `<div><b>${days}</b><span class="lbl">days to summit</span></div><div><b>${dn}/${ROWS.length}</b><span class="lbl">steps climbed</span></div><div><b style="color:var(--am)">${rv}</b><span class="lbl">proof waiting</span></div>`;
+  $('orb').innerHTML = orbit();
+  const sx = $('strip').scrollLeft; $('strip').innerHTML = strip(); $('strip').scrollLeft = sx;
+  const cols = $('cols'), cx = cols.scrollLeft, ls = [...cols.querySelectorAll('.list')].map(l => l.scrollTop);
+  cols.innerHTML = board(); cols.scrollLeft = cx;
+  cols.querySelectorAll('.list').forEach((l, i) => { if (ls[i]) l.scrollTop = ls[i]; });
+  $('race').innerHTML = race();
+  $('meds').innerHTML = medals();
+  $('hist').innerHTML = history();
+}
+
+/* ── writes ───────────────────────────────────────────────────────── */
+async function quick(fn, msg){
   if (busy) return;
-  busy = true; note('Saving…');
-  try { await fn(); note(''); }
-  catch (e){ note('Could not save — ' + e.message); try { await load(); } catch (_){} }
+  busy = true; sync('Saving…');
+  try { take(await fn()); sync(msg || ''); }
+  catch (e){ sync('Could not save: ' + e.message); try { await load(); } catch (_){} }
   finally { busy = false; render(); }
 }
 
-/* ── proof and review ─────────────────────────────────────────────
-   A friend finishes a goal by attaching a photo or PDF as proof; it then shows
-   Under review until Sai approves it (done) or sends it back (open, with a note).
-   Sai can mark any goal done straight away, with or without proof.
-   Proof files stay in a private Drive folder and come only through the backend. */
-let GD = null, GD_FILE = null, GD_MSG = '', GD_BACK = false;
-function reviewBar(){
-  if (!IS_ADMIN) return '';
-  const w = ROWS.filter(g => g.status === 'review');
-  if (!w.length) return '';
-  const names = people().map(p => p[0]);
-  return `<section class="rv-bar" aria-label="Waiting for review"><h2>${w.length} goal${w.length > 1 ? 's' : ''} waiting for your review</h2>` +
-    w.map(g => goalButton(g, names.indexOf(g.person))).join('') + `</section>`;
-}
-async function prepFile(file){
-  if (file.type === 'application/pdf'){
-    if (file.size > 4 * 1024 * 1024) throw new Error('That PDF is over 4 MB');
-    const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
-    return { mime: 'application/pdf', data, name: file.name || 'proof.pdf' };
-  }
-  if (!/^image\//.test(file.type)) throw new Error('Pick a photo or a PDF');
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('This photo type can’t be read here. Try a JPEG or a screenshot.')); i.src = url; });
-    const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
-    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    const data = c.toDataURL('image/jpeg', 0.82).split(',')[1];
-    if (data.length * 0.75 > 4 * 1024 * 1024) throw new Error('That photo is still over 4 MB');
-    return { mime: 'image/jpeg', data, name: (file.name || 'proof').replace(/\.[^.]+$/, '') + '.jpg' };
-  } finally { URL.revokeObjectURL(url); }
-}
+/* ── goal sheet: proof, review, edit, delete; add mode ────────────── */
+let GD = null, GD_FILE = null, GD_MSG = '', GD_BACK = false, GD_EDIT = false, GD_DEL = false, GD_ADD = false;
 function openGoal(id){
   if (!byId(id)) return;
-  GD = id; GD_FILE = null; GD_MSG = ''; GD_BACK = false;
+  GD = id; GD_ADD = false; GD_FILE = null; GD_MSG = ''; GD_BACK = GD_EDIT = GD_DEL = false;
   $('gd').hidden = false; renderGd();
   const b = $('gd-box').querySelector('button'); if (b) b.focus();
 }
-function closeGd(){ GD = null; GD_FILE = null; $('gd').hidden = true; }
+function openAdd(){
+  GD = null; GD_ADD = true; GD_MSG = ''; $('gd').hidden = false; renderGd();
+  const i = $('gd-goal'); if (i) i.focus();
+}
+function closeGd(){ GD = null; GD_ADD = false; GD_FILE = null; $('gd').hidden = true; }
 function renderGd(){
+  if (GD_ADD){
+    const opts = IS_ADMIN ? PEOPLE.filter(p => TEAM.some(t => t.pid === p.id) || p.id === ME) : PEOPLE.filter(p => p.id === ME);
+    const pick = WHO && opts.some(p => p.id === WHO) ? WHO : ME;
+    $('gd-box').innerHTML = `<h2 id="gd-title">Add a goal</h2>
+      ${IS_ADMIN ? `<label class="lbl" for="gd-who">For</label><select class="gd-in" id="gd-who">${opts.map(p => `<option value="${esc(p.id)}"${p.id === pick ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : `<div class="md-sub">For you, ${esc(nameOf(ME))}. Everyone will see it.</div>`}
+      <label class="lbl" for="gd-goal">Goal</label><input class="gd-in" id="gd-goal" maxlength="200" placeholder="e.g. Run 5 km without stopping">
+      <div class="md-btns"><button class="btn pri" type="button" data-gd="add">Add goal</button><button class="btn" type="button" data-gd="close">Cancel</button></div>
+      <div class="md-msg" id="gd-msg" role="status">${esc(GD_MSG)}</div>`;
+    return;
+  }
   const g = byId(GD); if (!g){ closeGd(); return; }
-  const own = !IS_ADMIN, st = g.status;
-  const label = st === 'done' ? `Done${g.doneOn ? ' ' + esc(niceDate(g.doneOn)) : ''}` : st === 'review' ? 'Under review' : 'Open';
+  const mine = canEdit(g), st = g.status;
+  const label = st === 'done' ? `Done${g.doneOn ? ' ' + esc(niceDate(g.doneOn)) : ''}` : st === 'review' ? 'Under review' : 'To do';
   const pick = `<label class="gd-file">📎 ${GD_FILE ? esc(GD_FILE.name) : (g.proof ? 'Replace proof' : 'Attach proof')}
       <small>${GD_FILE ? 'Ready to send' : 'a photo or a PDF'}</small><input type="file" id="gd-in" accept="image/*,application/pdf" hidden></label>`;
   let body = '', btns = '';
   if (g.note && st === 'open') body += `<div class="gd-back">Sai sent this back: ${esc(g.note)}</div>`;
-  if (g.proof) body += `<button class="btn ghost" type="button" data-gd="view" style="width:100%">View proof</button><div class="gd-view" id="gd-view"></div>`;
-  if (st === 'open'){
+  if (g.proof) body += `<button class="btn" type="button" data-gd="view" style="width:100%">View proof</button><div class="gd-view" id="gd-view"></div>`;
+  if (GD_EDIT){
+    body = `<label class="lbl" for="gd-goal">Goal</label><input class="gd-in" id="gd-goal" maxlength="200" value="${esc(g.goal)}">`;
+    btns = `<button class="btn pri" type="button" data-gd="save">Save</button><button class="btn" type="button" data-gd="noedit">Cancel</button>`;
+  } else if (GD_DEL){
+    body = `<div class="md-sub">Delete this goal? It stays in History, and ${esc(g.person)} or Sai can restore it.</div>`;
+    btns = `<button class="btn pri" type="button" data-gd="del">Yes, delete</button><button class="btn" type="button" data-gd="nodel">Keep it</button>`;
+  } else if (!mine){
+    if (!g.proof) body += `<div class="md-sub">${st === 'open' ? 'No proof yet.' : 'Done without proof.'} Only ${esc(g.person)} or Sai can change this goal.</div>`;
+    else body += `<div class="md-sub">Only ${esc(g.person)} or Sai can change this goal.</div>`;
+  } else if (st === 'open'){
     body += pick;
-    if (own) btns += `<button class="btn" type="button" data-gd="submit"${GD_FILE || g.proof ? '' : ' disabled'}>Send for review</button>`;
-    else btns += `<button class="btn" type="button" data-gd="submit">Mark done</button>`;
+    if (!IS_ADMIN) btns += `<button class="btn pri" type="button" data-gd="submit"${GD_FILE || g.proof ? '' : ' disabled'}>Send for review</button>`;
+    else btns += `<button class="btn pri" type="button" data-gd="submit">Mark done</button>`;
   } else if (st === 'review'){
     if (IS_ADMIN){
-      if (GD_BACK) body += `<label class="sr" for="gd-note">Why it's going back</label><input class="gd-note" id="gd-note" maxlength="200" placeholder="Why it's going back (optional)">`;
-      btns += GD_BACK ? `<button class="btn" type="button" data-gd="back">Send back</button>`
-        : `<button class="btn" type="button" data-gd="approve">Approve</button><button class="btn ghost" type="button" data-gd="askback">Send back</button>`;
+      if (GD_BACK) body += `<label class="sr" for="gd-note">Why it's going back</label><input class="gd-in" id="gd-note" maxlength="200" placeholder="Why it's going back (optional)">`;
+      btns += GD_BACK ? `<button class="btn pri" type="button" data-gd="back">Send back</button>`
+        : `<button class="btn pri" type="button" data-gd="approve">Approve</button><button class="btn" type="button" data-gd="askback">Send back</button>`;
     } else {
       body += `<div class="md-sub">Sai will look at your proof and approve it.</div>` + pick;
-      if (GD_FILE) btns += `<button class="btn" type="button" data-gd="attach">Send new proof</button>`;
-      btns += `<button class="btn ghost" type="button" data-gd="reopen">Withdraw</button>`;
+      if (GD_FILE) btns += `<button class="btn pri" type="button" data-gd="attach">Send new proof</button>`;
+      btns += `<button class="btn" type="button" data-gd="reopen">Withdraw</button>`;
     }
   } else {
     if (!g.proof || GD_FILE) body += pick;
-    if (GD_FILE) btns += `<button class="btn" type="button" data-gd="attach">Save proof</button>`;
-    btns += `<button class="btn ghost" type="button" data-gd="reopen">Reopen</button>`;
+    if (GD_FILE) btns += `<button class="btn pri" type="button" data-gd="attach">Save proof</button>`;
+    btns += `<button class="btn" type="button" data-gd="reopen">Reopen</button>`;
   }
-  btns += `<button class="btn ghost" type="button" data-gd="close">Close</button>`;
-  $('gd-box').innerHTML = `<h2 id="gd-title">${esc(g.person)}</h2>
-    <div class="md-goal">${esc(g.goal)}</div><div class="md-sub">${label}${g.proof ? ' · proof attached' : ''}</div>
+  if (mine && !GD_EDIT && !GD_DEL) btns += `<button class="btn" type="button" data-gd="edit">Edit</button><button class="btn" type="button" data-gd="askdel">Delete</button>`;
+  if (g.done && !GD_EDIT && !GD_DEL) btns += `<button class="btn" type="button" data-gd="medal">🏅 Medal</button>`;
+  if (!GD_EDIT && !GD_DEL) btns += `<button class="btn" type="button" data-gd="close">Close</button>`;
+  $('gd-box').innerHTML = `<div class="gd-head">${av(g.pid, g.person, 34)}<h2 id="gd-title">${esc(g.person)}</h2></div>
+    ${GD_EDIT ? '' : `<div class="md-goal">${esc(g.goal)}</div>`}<div class="md-sub">${label}${g.proof ? ' · proof attached' : ''}${g.added ? ' · added ' + esc(niceDate(g.added)) : ''}</div>
     ${body}<div class="md-btns">${btns}</div><div class="md-msg" id="gd-msg" role="status">${esc(GD_MSG)}</div>`;
 }
-async function gdDo(fn, okMsg){
+async function gdDo(fn, okMsg, close){
   if (busy) return;
   busy = true; $('gd-box').querySelectorAll('button').forEach(b => b.disabled = true);
   GD_MSG = 'Saving…'; const m = $('gd-msg'); if (m) m.textContent = GD_MSG;
-  try { take(await fn()); GD_FILE = null; GD_BACK = false; GD_MSG = okMsg; }
-  catch (e){ GD_MSG = 'Could not save — ' + e.message; }
-  finally { busy = false; render(); if (GD) renderGd(); }
+  let ok = false;
+  try { take(await fn()); GD_FILE = null; GD_BACK = GD_EDIT = GD_DEL = false; GD_MSG = okMsg; ok = true; }
+  catch (e){ GD_MSG = 'Could not save: ' + e.message; }
+  finally { busy = false; render(); if (ok && close){ closeGd(); sync(okMsg); } else if (GD || GD_ADD) renderGd(); }
+  return ok;
 }
 function wireGd(){
   $('gd').addEventListener('click', async e => {
     if (e.target === $('gd')){ closeGd(); return; }
     const b = e.target.closest('button[data-gd]'); if (!b) return;
-    const a = b.dataset.gd, g = byId(GD); if (!g) return;
+    const a = b.dataset.gd;
     if (a === 'close'){ closeGd(); return; }
+    if (a === 'add'){
+      const goal = ($('gd-goal').value || '').trim(), pid = IS_ADMIN ? $('gd-who').value : ME;
+      if (!goal){ $('gd-msg').textContent = 'Write the goal first'; return; }
+      await gdDo(() => HA.call('addGoal', { pid, goal }), 'Goal added', true);
+      return;
+    }
+    const g = byId(GD); if (!g) return;
     if (a === 'askback'){ GD_BACK = true; renderGd(); const n = $('gd-note'); if (n) n.focus(); return; }
+    if (a === 'edit'){ GD_EDIT = true; GD_MSG = ''; renderGd(); const i = $('gd-goal'); if (i){ i.focus(); i.select(); } return; }
+    if (a === 'noedit'){ GD_EDIT = false; renderGd(); return; }
+    if (a === 'askdel'){ GD_DEL = true; GD_MSG = ''; renderGd(); return; }
+    if (a === 'nodel'){ GD_DEL = false; renderGd(); return; }
+    if (a === 'medal'){ const id = g.id; closeGd(); openMedal(id, false); return; }
+    if (a === 'save'){
+      const t = ($('gd-goal').value || '').trim();
+      if (!t){ $('gd-msg').textContent = 'The goal can’t be empty'; return; }
+      if (t === g.goal){ GD_EDIT = false; renderGd(); return; }
+      await gdDo(() => HA.call('editGoal', { id: g.id, goal: t }), 'Saved');
+      return;
+    }
+    if (a === 'del'){ await gdDo(() => HA.call('deleteGoal', { id: g.id }), 'Goal deleted. Restore it from History.', true); return; }
     if (a === 'view'){
       b.disabled = true; b.textContent = 'Loading…';
       try {
         const r = await HA.call('goalProof', { id: g.id }), src = 'data:' + r.mime + ';base64,' + r.data;
         $('gd-view').innerHTML = r.mime === 'application/pdf'
-          ? `<a class="btn ghost" style="width:100%;box-sizing:border-box" href="${src}" download="proof-${esc(g.id)}.pdf">Download the PDF</a>`
+          ? `<a class="btn" style="width:100%" href="${src}" download="proof-${esc(g.id)}.pdf">Download the PDF</a>`
           : `<img alt="Proof for ${esc(g.goal)}" src="${src}">`;
         b.remove();
       } catch (x){ b.disabled = false; b.textContent = 'View proof'; $('gd-msg').textContent = x.message; }
@@ -895,98 +815,52 @@ function wireGd(){
     try { GD_FILE = await prepFile(e.target.files[0]); GD_MSG = ''; } catch (x){ GD_FILE = null; GD_MSG = x.message; }
     renderGd();
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('gd').hidden) closeGd(); });
+  $('gd').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.id === 'gd-goal'){ const b = $('gd-box').querySelector('[data-gd="save"],[data-gd="add"]'); if (b) b.click(); }
+  });
 }
 
 /* ── events ───────────────────────────────────────────────────────── */
+function setWho(pid){ WHO = pid || null; medAll = false; render(); }
 function wire(){
-  const list = $('people');
-  list.addEventListener('click', e => {
-    const b = e.target.closest('button[data-act]');
-    if (!b) return;
-    const act = b.dataset.act, id = b.dataset.id;
-    const pick = () => { const i = +b.dataset.p; return i < 0 ? null : people()[i][0]; };
-    if (act === 'ltab'){ listTab = b.dataset.k; render(); return; }
-    if (act === 'lwho'){ listWho = pick(); render(); return; }
-    if (act === 'sbtab'){ sbTab = b.dataset.k; render(); return; }
-    if (act === 'sbwho'){ const n = pick(); sbWho = sbWho === n ? null : n; render(); return; }
-    if (act === 'sbclear'){ sbWho = null; render(); return; }
-    if (act === 'mwho'){ medWho = pick(); render(); return; }
-    if (act === 'medal'){ openMedal(id, false); return; }
-    if (act === 'race'){ const n = pick(); raceOpen = raceOpen === n ? null : n; render(); return; }
-    if (act === 'flip'){
-      const n = pick(); const was = flipped.has(n);
-      was ? flipped.delete(n) : flipped.add(n);
-      const card = b.closest('.pc');
-      if (card){ card.classList.toggle('flipped', !was); const t = card.querySelector(was ? '.pc-front' : '.pc-back button'); if (t) setTimeout(() => t.focus(), 320); }
-      else render();
-      return;
-    }
-    if (act === 'open'){
-      const name = people()[+b.dataset.p][0];
-      openPerson = openPerson === name ? null : name; editing = null; render();
-    } else if (act === 'toggle'){
-      openGoal(id);
-    } else if (act === 'edit'){
-      editing = id; render();
-    } else if (act === 'cancel'){
-      editing = null; render();
-    } else if (act === 'delete'){
-      const r = byId(id);
-      if (r && confirm(`Delete “${r.goal}” for ${r.person}?`)) run(() => remove(id));
-    }
+  $('out').addEventListener('click', () => HA.signOut());
+  $('strip').addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (b) setWho(WHO === b.dataset.who ? null : b.dataset.who); });
+  ['mtn','orb'].forEach(id => $(id).addEventListener('click', e => {
+    const g = e.target.closest('[data-climb]'); if (!g || !g.dataset.climb) return;
+    setWho(WHO === g.dataset.climb ? null : g.dataset.climb);
+  }));
+  $('cols').addEventListener('click', e => {
+    const ap = e.target.closest('[data-approve]');
+    if (ap){ ap.disabled = true; quick(() => HA.call('reviewGoal', { id: ap.dataset.approve, approve: true }), 'Approved ✓'); return; }
+    if (e.target.closest('[data-add]')){ openAdd(); return; }
+    const o = e.target.closest('[data-open]'); if (o) openGoal(o.dataset.open);
   });
-  list.addEventListener('submit', e => {
-    const f = e.target.closest('form[data-act]');
-    if (!f) return;
-    e.preventDefault();
-    const text = f.querySelector('input').value.trim();
-    if (!text) return;
-    if (f.dataset.act === 'save'){
-      const id = f.dataset.id; editing = null;
-      run(() => saveEdit(id, text));
-    } else if (f.dataset.act === 'add'){
-      const person = people()[+f.dataset.p][0];
-      run(() => addGoal(person, text));
-    }
-  });
-  list.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && editing){ editing = null; render(); }
-  });
-  $('views').addEventListener('click', e => {
-    const b = e.target.closest('button[data-view]');
-    if (!b) return;
-    view = b.dataset.view; editing = null;
-    try { localStorage.setItem('goals-view', view); } catch (_){}
-    render();
+  $('cols').addEventListener('scroll', () => {
+    const c = $('cols'), w = c.firstElementChild ? c.firstElementChild.offsetWidth + 10 : 1, i = Math.round(c.scrollLeft / w);
+    if (i !== slide){ slide = i; [...$('dots').children].forEach((d, k) => d.classList.toggle('on', k === i)); }
+  }, { passive: true });
+  $('meds').addEventListener('click', e => { const b = e.target.closest('[data-medal]'); if (b) openMedal(b.dataset.medal, false); });
+  $('med-more').addEventListener('click', () => { medAll = !medAll; $('meds').innerHTML = medals(); });
+  $('hist-more').addEventListener('click', () => { histAll = !histAll; $('hist').innerHTML = history(); });
+  $('hist').addEventListener('click', e => {
+    const b = e.target.closest('[data-restore]'); if (!b) return;
+    b.disabled = true; quick(() => HA.call('restoreGoal', { id: b.dataset.restore }), 'Goal restored');
   });
   $('md-close').addEventListener('click', closeMedal);
   $('md-share').addEventListener('click', () => shareMedal(false));
   $('md-save').addEventListener('click', () => shareMedal(true));
   $('md').addEventListener('click', e => { if (e.target === $('md')) closeMedal(); });
   document.addEventListener('keydown', e => {
-    if ($('md').hidden) return;
-    if (e.key === 'Escape') closeMedal();
-    if (e.key === 'Tab'){
-      const f = [...$('md').querySelectorAll('button')].filter(b => !b.hidden);
-      const i = f.indexOf(document.activeElement);
-      if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); }
-      else if (!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); }
-    }
+    if (e.key !== 'Escape') return;
+    if (!$('gd').hidden) closeGd(); else if (!$('md').hidden) closeMedal();
   });
-  $('new-friend').addEventListener('submit', e => {
-    e.preventDefault();
-    const name = $('nf-name').value.trim(), goal = $('nf-goal').value.trim();
-    if (!name || !goal) return;
-    openPerson = name;
-    run(async () => { await addGoal(name, goal); $('nf-name').value = ''; $('nf-goal').value = ''; });
-  });
+  wireGd();
 }
 
-countdown();
+tick(); setInterval(tick, 1000);
 wire();
-wireGd();
-initAuth();
+if (HA.token()) $('gate').querySelector('h2').textContent = 'Loading the climb…';
+HA.gate($('signin-btn'), onSignedIn);
 </script>
 </body>
 </html>
