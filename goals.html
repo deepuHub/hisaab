@@ -926,7 +926,7 @@ async function quick(fn, msg){
 }
 
 /* ── goal sheet: proof, review, edit, delete; add mode ────────────── */
-let GD = null, GD_FILE = null, GD_MSG = '', GD_BACK = false, GD_EDIT = false, GD_DEL = false, GD_ADD = false, GD_KIND = 'tick', GD_FIX = '', GD_RM = '';
+let GD = null, GD_FILE = null, GD_MSG = '', GD_BACK = false, GD_EDIT = false, GD_DEL = false, GD_ADD = false, GD_KIND = 'tick', GD_FIX = '', GD_RM = '', GD_EKIND = 'tick';
 function openGoal(id){
   if (!byId(id)) return;
   GD = id; GD_ADD = false; GD_FILE = null; GD_MSG = ''; GD_BACK = GD_EDIT = GD_DEL = false; GD_FIX = GD_RM = '';
@@ -945,7 +945,7 @@ function renderGd(){
     const pick = WHO && opts.some(p => p.id === WHO) ? WHO : ME;
     $('gd-box').innerHTML = `<h2 id="gd-title">Add a goal</h2>
       ${IS_ADMIN ? `<label class="lbl" for="gd-who">For</label><select class="gd-in" id="gd-who">${opts.map(p => `<option value="${esc(p.id)}"${p.id === pick ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : `<div class="md-sub">For you, ${esc(nameOf(ME))}. Everyone will see it.</div>`}
-      <div class="seg" role="radiogroup" aria-label="Kind of goal"><button type="button" role="radio" aria-checked="${GD_KIND === 'tick'}" class="${GD_KIND === 'tick' ? 'on' : ''}" data-gd="k-tick">✓ Tick it off</button><button type="button" role="radio" aria-checked="${GD_KIND === 'number'}" class="${GD_KIND === 'number' ? 'on' : ''}" data-gd="k-number">📈 Track a number</button></div>
+      ${kindSeg(GD_KIND, 'k')}
       <label class="lbl" for="gd-goal">Goal</label><input class="gd-in" id="gd-goal" maxlength="200" placeholder="${GD_KIND === 'number' ? 'e.g. Weight down to 100 kg' : 'e.g. Run 5 km without stopping'}">
       ${GD_KIND === 'number' ? numFields() + `<div class="md-sub">Lower or higher, both work: 120 down to 100 kg, or 10 up to 50 push-ups.</div>` : ''}
       <div class="md-btns"><button class="btn pri" type="button" data-gd="add">Add goal</button><button class="btn" type="button" data-gd="close">Cancel</button></div>
@@ -961,7 +961,9 @@ function renderGd(){
   if (g.note && st === 'open') body += `<div class="gd-back">Sai sent this back: ${esc(g.note)}</div>`;
   if (g.proof) body += `<button class="btn" type="button" data-gd="view" style="width:100%">View proof</button><div class="gd-view" id="gd-view"></div>`;
   if (GD_EDIT){
-    body = `<label class="lbl" for="gd-goal">Goal</label><input class="gd-in" id="gd-goal" maxlength="200" value="${esc(g.goal)}">` + (isNum(g) ? numFields(g) : '');
+    body = `<label class="lbl" for="gd-goal">Goal</label><input class="gd-in" id="gd-goal" maxlength="200" value="${esc(g.goal)}">` + kindSeg(GD_EKIND, 'e');
+    if (GD_EKIND === 'number') body += numFields(isNum(g) ? g : guessNum(g.goal)) + (isNum(g) ? '' : `<div class="md-sub">${g.pid === ME ? 'Put your number today as the start.' : 'Use ' + esc(g.person) + '’s number today as the start.'} Lower or higher both work.</div>`);
+    else if (isNum(g)) body += `<div class="md-sub">This stops tracking the number. Its updates are kept and come back if you switch it on again.</div>`;
     btns = `<button class="btn pri" type="button" data-gd="save">Save</button><button class="btn" type="button" data-gd="noedit">Cancel</button>`;
   } else if (GD_DEL){
     body = `<div class="md-sub">Delete this goal? It stays in History, and ${orSai(g.person)} can restore it.</div>`;
@@ -981,6 +983,7 @@ function renderGd(){
     if (!g.proof) body += `<div class="md-sub">${st === 'open' ? 'No proof yet.' : 'Done without proof.'} Only ${orSai(g.person)} can change this goal.</div>`;
     else body += `<div class="md-sub">Only ${orSai(g.person)} can change this goal.</div>`;
   } else if (st === 'open'){
+    if (guessNum(g.goal)) body += `<button class="btn" type="button" data-gd="tonum" style="width:100%">📈 Track this as a number</button>`;
     body += pick;
     if (!IS_ADMIN) btns += `<button class="btn pri" type="button" data-gd="submit"${GD_FILE || g.proof ? '' : ' disabled'}>Send for review</button>`;
     else btns += `<button class="btn pri" type="button" data-gd="submit">Mark done</button>`;
@@ -1005,6 +1008,17 @@ function renderGd(){
   $('gd-box').innerHTML = `<div class="gd-head">${av(g.pid, g.person, 34)}<h2 id="gd-title">${esc(g.person)}</h2></div>
     ${GD_EDIT ? '' : `<div class="md-goal">${esc(g.goal)}</div>`}<div class="md-sub">${label}${g.proof ? ' · proof attached' : ''}${g.added ? ' · added ' + esc(niceDate(g.added)) : ''}</div>
     ${body}<div class="md-btns">${btns}</div><div class="md-msg" id="gd-msg" role="status">${esc(GD_MSG)}</div>`;
+}
+// Read a start, target and unit from a goal's words, like "Waist 34 to 32" or "Weight to 80 kg".
+function guessNum(t){
+  t = String(t || '');
+  let m = /(\d+(?:\.\d+)?)\s*(?:to|→|->|–|-)\s*(\d+(?:\.\d+)?)\s*([^\d,.;]{0,12})/i.exec(t);
+  if (m) return { start: +m[1], target: +m[2], unit: m[3].trim() };
+  m = /(\d+(?:\.\d+)?)\s*([a-z%]{0,8})/i.exec(t);
+  return m ? { target: +m[1], unit: m[2].trim() } : null;
+}
+function kindSeg(k, pre){
+  return `<div class="seg" role="radiogroup" aria-label="Kind of goal"><button type="button" role="radio" aria-checked="${k === 'tick'}" class="${k === 'tick' ? 'on' : ''}" data-gd="${pre}-tick">✓ Tick it off</button><button type="button" role="radio" aria-checked="${k === 'number'}" class="${k === 'number' ? 'on' : ''}" data-gd="${pre}-number">📈 Track a number</button></div>`;
 }
 function numFields(g){
   const v = k => g && isFinite(g[k]) ? esc(fmtN(g[k])) : '';
@@ -1086,10 +1100,17 @@ function wireGd(){
     const b = e.target.closest('button[data-gd]'); if (!b) return;
     const a = b.dataset.gd;
     if (a === 'close'){ closeGd(); return; }
+    if (a === 'e-tick' || a === 'e-number' || a === 'tonum'){
+      const keep = ($('gd-goal') || {}).value; GD_EDIT = true; GD_EKIND = a === 'e-tick' ? 'tick' : 'number'; GD_MSG = ''; renderGd();
+      if (keep != null) $('gd-goal').value = keep;
+      const f = GD_EKIND === 'number' ? ($('gd-start').value ? $('gd-target') : $('gd-start')) : $('gd-goal'); if (f){ f.focus(); f.select && f.select(); }
+      return;
+    }
     if (a === 'k-tick' || a === 'k-number'){
       const keep = { goal: ($('gd-goal') || {}).value || '', who: ($('gd-who') || {}).value };
       GD_KIND = a.slice(2); renderGd();
-      $('gd-goal').value = keep.goal; if (keep.who && $('gd-who')) $('gd-who').value = keep.who;
+      $('gd-goal').value = keep.goal;
+      if (GD_KIND === 'number'){ const gu = guessNum(keep.goal); if (gu){ if (isFinite(gu.start)) $('gd-start').value = gu.start; $('gd-target').value = gu.target; $('gd-unit').value = gu.unit; } } if (keep.who && $('gd-who')) $('gd-who').value = keep.who;
       const f = GD_KIND === 'number' ? $('gd-start') : $('gd-goal'); if (f) f.focus();
       return;
     }
@@ -1107,7 +1128,7 @@ function wireGd(){
     }
     const g = byId(GD); if (!g) return;
     if (a === 'askback'){ GD_BACK = true; renderGd(); const n = $('gd-note'); if (n) n.focus(); return; }
-    if (a === 'edit'){ GD_EDIT = true; GD_MSG = ''; renderGd(); const i = $('gd-goal'); if (i){ i.focus(); i.select(); } return; }
+    if (a === 'edit'){ GD_EKIND = isNum(g) ? 'number' : 'tick'; GD_EDIT = true; GD_MSG = ''; renderGd(); const i = $('gd-goal'); if (i){ i.focus(); i.select(); } return; }
     if (a === 'noedit'){ GD_EDIT = false; renderGd(); return; }
     if (a === 'askdel'){ GD_DEL = true; GD_MSG = ''; renderGd(); return; }
     if (a === 'nodel'){ GD_DEL = false; renderGd(); return; }
@@ -1116,11 +1137,13 @@ function wireGd(){
       const t = ($('gd-goal').value || '').trim();
       if (!t){ $('gd-msg').textContent = 'The goal can’t be empty'; return; }
       const req = { id: g.id, goal: t };
-      if (isNum(g)){
+      if (GD_EKIND === 'tick' && isNum(g)) req.kind = 'tick';
+      else if (GD_EKIND === 'number'){
+        req.kind = 'number';
         req.start = readNum('gd-start'); req.target = readNum('gd-target'); req.unit = ($('gd-unit').value || '').trim();
         if (!isFinite(req.start) || !isFinite(req.target)){ $('gd-msg').textContent = 'Enter a start and a target number'; return; }
         if (req.start === req.target){ $('gd-msg').textContent = 'The start and the target can’t be the same'; return; }
-        if (t === g.goal && req.start === g.start && req.target === g.target && req.unit === g.unit){ GD_EDIT = false; renderGd(); return; }
+        if (isNum(g) && t === g.goal && req.start === g.start && req.target === g.target && req.unit === g.unit){ GD_EDIT = false; renderGd(); return; }
       } else if (t === g.goal){ GD_EDIT = false; renderGd(); return; }
       await gdDo(() => HA.call('editGoal', req), 'Saved');
       return;
