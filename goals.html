@@ -156,6 +156,20 @@ button,input,select{font:inherit;color:inherit}
 .gd-in{width:100%;min-height:44px;padding:0 12px;background:#1a1815;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-size:15px}
 .gd-back{font-size:13px;color:#FFD27A;background:rgba(255,176,32,.1);border-radius:10px;padding:8px 10px}
 .gd-head{display:flex;align-items:center;gap:10px}
+.sol{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 45%,#1c1410 0%,#0b0a09 70%);border:1px solid var(--line)}
+.sol svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.sol svg.drag{cursor:grabbing}
+.sol-hint{position:absolute;left:10px;top:8px;font:500 9.5px 'JetBrains Mono';color:var(--mute);letter-spacing:.06em;transition:opacity .4s;pointer-events:none}
+.sol-fs{position:absolute;right:8px;bottom:8px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(17,16,14,.8);color:var(--ink);font-size:17px;cursor:pointer}
+.sol.full{position:fixed;inset:0;z-index:60;border-radius:0;border:0;display:flex;flex-direction:column;justify-content:center;padding:12px}
+.sol.full svg{touch-action:none;max-height:calc(100vh - 110px);max-width:min(100%,calc((100vh - 110px)*1.03));margin:0 auto}
+.sol-c{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.sol.full .sol-c{justify-content:center}
+.sol-c .chip{border:1px solid var(--line);background:var(--panel);color:var(--mute);font:500 12.5px 'Space Grotesk';padding:0 11px;min-height:36px;border-radius:99px;cursor:pointer}
+.sol-c .chip.on{border-color:var(--am);color:var(--ink);background:rgba(255,176,32,.12)}
+.sol-c label{display:flex;align-items:center;gap:6px;flex:1;min-width:120px;font:500 10.5px 'JetBrains Mono';color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.sol-c input[type=range]{flex:1;min-width:0;accent-color:#FFB020;min-height:36px}
+.sol-c .zb{width:36px;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 16px 'JetBrains Mono';cursor:pointer}
 </style>
 </head>
 <body>
@@ -203,7 +217,7 @@ button,input,select{font:inherit;color:inherit}
     <section class="panel a-orb" aria-labelledby="orb-h" hidden id="orbp">
       <h2 id="orb-h">Team orbit</h2>
       <div id="orb"></div>
-      <p class="note">Closer to the sun means more goals done. A dashed ring means proof is waiting for review.</p>
+      <p class="note">Each friend is a planet and each goal a moon: bright when done, dashed while proof waits. More goals done pulls a planet closer to the sun. Deleted goals drift in the asteroid belt. Drag to turn it, pinch to zoom, and tap a planet to see only that friend's goals.</p>
     </section>
 
     <section class="panel a-med" aria-labelledby="med-h" hidden id="medp">
@@ -603,26 +617,141 @@ function summitText(){
   return `Mountain: ${dn} of ${ROWS.length} goals done.` + (top && top.done ? ` ${top.name} is highest at ${Math.round(pct(top) * 100)}%.` : ' Everyone is at base camp.');
 }
 
-/* ── team orbit ───────────────────────────────────────────────────── */
-function orbit(){
-  const size = 300, c = size / 2, n = TEAM.length || 1;
-  const tot = ROWS.length, dn = ROWS.filter(r => r.status === 'done').length;
-  let s = `<svg viewBox="0 0 ${size} ${size}" width="100%" style="max-width:340px;display:block;margin:0 auto" role="img" aria-label="${dn} of ${tot} goals done"><defs><radialGradient id="sun"><stop offset="0" stop-color="#FFD27A"/><stop offset=".6" stop-color="#FFB020"/><stop offset="1" stop-color="#FF6B4A"/></radialGradient></defs>`;
-  [0.30,0.52,0.74,0.92].forEach(k => s += `<circle cx="${c}" cy="${c}" r="${c * k * 0.9}" fill="none" stroke="#2B2621"${k === 0.92 ? ' stroke-dasharray="2 5"' : ''}/>`);
-  s += `<circle cx="${c}" cy="${c}" r="${c * 0.22}" fill="url(#sun)"/>`;
-  s += `<text x="${c}" y="${c - 2}" text-anchor="middle" font-family="JetBrains Mono" font-size="20" fill="#11100E" font-weight="600">${dn}/${tot}</text>`;
-  s += `<text x="${c}" y="${c + 15}" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#11100E">goals done</text>`;
-  TEAM.forEach((t, i) => {
-    const r = c * 0.9 * (0.92 - 0.62 * pct(t)), a = (i / n) * Math.PI * 2 - Math.PI / 2, x = c + r * Math.cos(a), y = c + r * Math.sin(a);
-    const dim = WHO && WHO !== t.pid;
-    s += `<g class="cl" data-climb="${esc(t.pid)}"${dim ? ' opacity=".4"' : ''}>`;
-    s += `<circle cx="${x}" cy="${y}" r="13" fill="${colOf(t.pid)}" stroke="${WHO === t.pid ? '#F7F1E6' : '#11100E'}" stroke-width="2"/>`;
-    if (t.review) s += `<circle cx="${x}" cy="${y}" r="18" fill="none" stroke="#FFB020" stroke-dasharray="3 3" class="tw"/>`;
-    s += `<text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="600" fill="#11100E">${esc(t.name[0])}</text>`;
-    s += `<text x="${x}" y="${y + 29}" text-anchor="middle" font-size="10" fill="#B8AE9C">${esc(t.name)}</text></g>`;
-  });
-  return s + '</svg>';
-}
+/* ── team orbit: a solar system you can turn ──────────────────────────
+   Each friend is a planet. More goals done pulls it closer to the sun,
+   more goals makes it bigger, and each goal is a moon (bright = done,
+   dashed = proof waiting, faint = to do). Deleted goals drift in the
+   asteroid belt. Drag sideways to spin, up/down to tilt (desktop),
+   pinch or +/− to zoom, slider or Top/Tilted/Edge to tilt in one tap,
+   double-tap to reset, ⤢ for full screen. Tap a planet to filter. */
+const SOL = (() => {
+  const NS = 'http://www.w3.org/2000/svg', W = 400, H = 390, cx = W / 2, cy = H / 2;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sunR = 34, rMax = W / 2 * .9, rMin = sunR + 34, rOut = rMax * .84, FD = rMax * 3.2;
+  const el = (n, a, p) => { const e = document.createElementNS(NS, n); if (a) for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const tx = (p, x, y, s, a) => { const e = el('text', Object.assign({ x, y, 'text-anchor': 'middle', 'font-family': 'Space Grotesk' }, a || {}), p); e.textContent = s; return e; };
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const v = { yaw: .35, pitch: 28, zoom: 1 }, tg = { yaw: .35, pitch: 28, zoom: 1 };
+  let svg, wrap, ctr, orbG, rockG, back, front, sun, glow, corona, pct, pl, cm, cmText, range, chips, hint;
+  let P = [], rs = [], rocks = [], sig = '', fit = 1, dirty = true, t0 = performance.now(), visible = true, raf = 0, last = 0;
+  const fitFor = p => Math.min(1, (H / 2 - 20) / (rMax * Math.sin(p * Math.PI / 180) * 1.08 + 26));
+  const proj = (x, z) => { const Y = v.yaw, Pp = v.pitch * Math.PI / 180, x1 = x * Math.cos(Y) - z * Math.sin(Y), z1 = x * Math.sin(Y) + z * Math.cos(Y);
+    const d = z1 * Math.cos(Pp), s = FD / (FD - d) * v.zoom * fit; return [cx + x1 * s, cy + z1 * Math.sin(Pp) * s, d, s]; };
+
+  function init(host){
+    wrap = document.createElement('div'); wrap.className = 'sol';
+    wrap.innerHTML = `<div class="sol-hint">DRAG TO TURN · PINCH TO ZOOM</div><button class="sol-fs" type="button" aria-label="Full screen">⤢</button>`;
+    host.appendChild(wrap);
+    svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' }); wrap.insertBefore(svg, wrap.firstChild);
+    const defs = el('defs', {}, svg);
+    const sg = el('radialGradient', { id: 'solSun' }, defs); [['0', '#FFF3C4'], ['.35', '#FFD27A'], ['.7', '#FFB020'], ['1', '#FF6B4A']].forEach(s => el('stop', { offset: s[0], 'stop-color': s[1] }, sg));
+    const bl = el('filter', { id: 'solBl', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs); el('feGaussianBlur', { stdDeviation: 10 }, bl);
+    const tl = el('linearGradient', { id: 'solTail', x1: '0', x2: '1' }, defs); el('stop', { offset: '0', 'stop-color': '#FFB020', 'stop-opacity': '0' }, tl); el('stop', { offset: '1', 'stop-color': '#FFF3C4' }, tl);
+    C.forEach((c, i) => { const g = el('radialGradient', { id: 'solP' + i, cx: '35%', cy: '30%', r: '75%' }, defs); el('stop', { offset: '0', 'stop-color': '#FFF6E5' }, g); el('stop', { offset: '.35', 'stop-color': c }, g); el('stop', { offset: '1', 'stop-color': '#2a170b' }, g); });
+    const sky = el('g', {}, svg); for (let i = 0; i < 90; i++) el('circle', { cx: rnd() * W, cy: rnd() * H, r: .3 + rnd() * 1.1, fill: '#F7F1E6', opacity: .15 + rnd() * .5, class: rnd() < .25 ? 'tw' : '' }, sky);
+    orbG = el('g', {}, svg); rockG = el('g', {}, svg); back = el('g', {}, svg);
+    glow = el('circle', { cx, cy, fill: '#FF6B4A', opacity: .35, filter: 'url(#solBl)' }, svg);
+    corona = el('circle', { cx, cy, fill: '#FFB020', opacity: .5, filter: 'url(#solBl)' }, svg);
+    sun = el('circle', { cx, cy, fill: 'url(#solSun)' }, svg);
+    pct = tx(svg, cx, cy, '', { 'font-family': 'JetBrains Mono', 'font-weight': 600, fill: '#11100E' });
+    pl = tx(svg, cx, cy, 'team done', { 'font-family': 'JetBrains Mono', fill: '#3a1d0a' });
+    front = el('g', {}, svg);
+    cm = el('g', { opacity: 0, 'pointer-events': 'none' }, svg); el('line', { x1: -80, y1: -18, x2: 0, y2: 0, stroke: 'url(#solTail)', 'stroke-width': 3, 'stroke-linecap': 'round' }, cm); el('circle', { r: 3.4, fill: '#FFF6E5' }, cm);
+    cmText = tx(cm, 8, -9, '', { 'text-anchor': 'start', 'font-size': 12, fill: '#FFD27A', 'paint-order': 'stroke', stroke: '#0b0a09', 'stroke-width': 3 });
+    ctr = document.createElement('div'); ctr.className = 'sol-c';
+    ctr.innerHTML = `<button class="chip" type="button" data-p="90">Top</button><button class="chip on" type="button" data-p="28">Tilted</button><button class="chip" type="button" data-p="4">Edge</button>
+      <label>Tilt <input type="range" min="0" max="90" value="28" aria-label="Tilt"></label><button class="zb" type="button" data-z="-1" aria-label="Zoom out">−</button><button class="zb" type="button" data-z="1" aria-label="Zoom in">+</button>`;
+    host.appendChild(ctr);
+    range = ctr.querySelector('input'); chips = [...ctr.querySelectorAll('.chip')]; hint = wrap.querySelector('.sol-hint');
+    const syncUI = () => { range.value = Math.round(tg.pitch); chips.forEach(c => c.classList.toggle('on', Math.abs(+c.dataset.p - tg.pitch) < 3)); };
+    const clampZ = z => Math.max(.6, Math.min(2.4, z));
+    const kick = () => { dirty = true; if (RM) draw(); };
+    chips.forEach(c => c.onclick = () => { tg.pitch = +c.dataset.p; if (RM) v.pitch = tg.pitch; syncUI(); kick(); });
+    range.oninput = () => { tg.pitch = v.pitch = +range.value; syncUI(); kick(); };
+    ctr.querySelectorAll('.zb').forEach(b => b.onclick = () => { tg.zoom = clampZ(tg.zoom * (b.dataset.z > 0 ? 1.2 : 1 / 1.2)); if (RM) v.zoom = tg.zoom; kick(); });
+    const reset = () => { tg.yaw = .35; tg.pitch = 28; tg.zoom = 1; if (RM) Object.assign(v, tg); syncUI(); kick(); };
+    const pts = new Map(); let moved = 0, pinch0 = 0, zoom0 = 1;
+    svg.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) moved = 0; svg.classList.add('drag'); hint.style.opacity = 0;
+      if (pts.size === 2){ const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; zoom0 = tg.zoom; } });
+    svg.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1];
+      if (pts.size === 1 && (Math.abs(dx) + Math.abs(dy) > 0)){ moved += Math.abs(dx) + Math.abs(dy); if (moved > 4 && svg.setPointerCapture) try { svg.setPointerCapture(e.pointerId); } catch(_){}
+        tg.yaw = v.yaw = tg.yaw + dx * .012; tg.pitch = v.pitch = Math.max(0, Math.min(90, tg.pitch + dy * .35)); syncUI(); kick(); }
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2){ moved = 99; const [a, b] = [...pts.values()]; tg.zoom = v.zoom = clampZ(zoom0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0); kick(); } });
+    const up = e => { pts.delete(e.pointerId); if (!pts.size) svg.classList.remove('drag'); };
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+    svg.addEventListener('click', e => { if (moved > 6){ e.stopPropagation(); e.preventDefault(); } }, true);
+    svg.addEventListener('dblclick', reset);
+    svg.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); tg.zoom = clampZ(tg.zoom * Math.exp(-e.deltaY * .01)); if (RM) v.zoom = tg.zoom; kick(); }, { passive: false });
+    wrap.querySelector('.sol-fs').onclick = () => { const on = wrap.classList.toggle('full'); wrap.querySelector('.sol-fs').textContent = on ? '✕' : '⤢'; (on ? wrap : host).appendChild(ctr); document.body.style.overflow = on ? 'hidden' : ''; kick(); };
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) loop(); }).observe(wrap);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) loop(); });
+  }
+
+  function build(team, gone, who){
+    const tot = team.reduce((a, t) => a + t.total, 0), dn = team.reduce((a, t) => a + t.done, 0);
+    pct.textContent = tot ? Math.round(dn / tot * 100) + '%' : '0%';
+    svg.setAttribute('aria-label', `Team goals as a solar system: ${dn} of ${tot} goals done`);
+    while (orbG.firstChild) orbG.firstChild.remove(); while (rockG.firstChild) rockG.firstChild.remove();
+    P.forEach(p => p.g.remove()); P = []; rocks = [];
+    rs = team.map((t, i) => rMin + (rOut - rMin) * (1 - pct0(t)) + ((i % 3) - 1) * 6);
+    rs.forEach((r, i) => rs.length && el('path', { fill: 'none', stroke: C[i % C.length], 'stroke-opacity': .2 }, orbG));
+    seed = 23;
+    for (let i = 0; i < 70; i++) rocks.push([rnd() * Math.PI * 2, rMax * (.93 + rnd() * .07), el('circle', { fill: '#6b5d4c', opacity: .6 }, rockG), .6 + rnd() * 1.4]);
+    gone.forEach((g, i) => rocks.push([i / gone.length * Math.PI * 2 + .4, rMax * .965, el('circle', { fill: '#D98A4A', stroke: '#FFB020', 'stroke-width': .8 }, rockG), 3.2]));
+    const n = team.length || 1;
+    P = team.map((t, i) => {
+      const g = el('g', { class: 'cl', 'data-climb': t.pid, style: 'cursor:pointer' }), inner = el('g', {}, g), pr = 7 + Math.min(t.total, 8) * 1.7;
+      if (t.review) el('circle', { r: pr + 11, fill: 'none', stroke: '#FFB020', 'stroke-dasharray': '3 4', class: 'tw' }, inner);
+      const ci = TEAM.findIndex(x => x.pid === t.pid);
+      el('circle', { r: pr, fill: `url(#solP${(ci < 0 ? i : ci) % C.length})`, stroke: '#F7F1E6', 'stroke-width': 0, class: 'sol-body' }, inner);
+      tx(inner, 0, pr * .36, String(t.name || '?')[0], { 'font-size': pr * .95, 'font-weight': 700, fill: '#11100E' });
+      tx(inner, 0, pr + 17, t.name, { 'font-size': 13, fill: '#E3D8C4', 'paint-order': 'stroke', stroke: '#0b0a09', 'stroke-width': 3 });
+      const moons = Array.from({ length: Math.min(t.total, 12) }, (_, k) => { const st = k < t.done ? 'done' : k < t.done + t.review ? 'rev' : 'open';
+        return el('circle', st === 'done' ? { r: 2.6, fill: '#FFF6E5' } : st === 'rev' ? { r: 3, fill: 'none', stroke: '#FFB020', 'stroke-dasharray': '1.6 1.4' } : { r: 2, fill: '#5a4f43' }, g); });
+      return { g, inner, pr, moons, pid: t.pid, a0: i / n * Math.PI * 2, w: .32 * Math.pow(rMin / rs[i], 1.5), d: 0 };
+    });
+    // comet = latest goal marked done or approved
+    const h = HIST.find(x => /^goal (approved|done)/i.test(x.action || '') && Date.now() - Date.parse(String(x.at || '').replace(/^'/, '').replace(' ', 'T')) < 7 * 864e5);
+    const m = h && /^G-\d+\s+([^:]+):\s*([\s\S]*)$/.exec(h.detail || '');
+    cmText.textContent = m ? `★ ${m[1].trim()} · ${m[2].trim().slice(0, 34)}` : '';
+    dirty = true;
+  }
+  const pct0 = t => t.total ? t.done / t.total : 0;
+
+  function draw(){
+    const t = RM ? 0 : (performance.now() - t0) / 1000, L = a => a;
+    if (!RM){ v.yaw += (tg.yaw - v.yaw) * .14; v.pitch += (tg.pitch - v.pitch) * .14; v.zoom += (tg.zoom - v.zoom) * .14; if (Math.abs(tg.pitch - v.pitch) > .05 || Math.abs(tg.zoom - v.zoom) > .002 || Math.abs(tg.yaw - v.yaw) > .001) dirty = true; }
+    fit = fitFor(v.pitch);
+    if (dirty){ [...orbG.children].forEach((o, i) => { let d = ''; for (let k = 0; k <= 64; k++){ const a = k / 64 * Math.PI * 2, [x, y] = proj(rs[i] * Math.cos(a), rs[i] * Math.sin(a)); d += (k ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } o.setAttribute('d', d); }); dirty = false; }
+    rocks.forEach(([a, r, c, rr]) => { const aa = a + t * .03, [x, y, , s] = proj(r * Math.cos(aa), r * Math.sin(aa)); c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); c.setAttribute('r', (rr * s).toFixed(2)); });
+    const z = v.zoom * fit; sun.setAttribute('r', sunR * z); glow.setAttribute('r', sunR * 1.7 * z); corona.setAttribute('r', sunR * z * (1.25 + .08 * Math.sin(t * 3.1)));
+    pct.setAttribute('y', cy + 5 * z); pct.setAttribute('font-size', 20 * z); pl.setAttribute('y', cy + 17 * z); pl.setAttribute('font-size', 8 * z);
+    const fr = [], bk = [];
+    P.forEach((p, i) => { const a = p.a0 + t * p.w, wx = rs[i] * Math.cos(a), wz = rs[i] * Math.sin(a), [x, y, d, s] = proj(wx, wz); p.d = d;
+      p.g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); p.inner.setAttribute('transform', `scale(${s.toFixed(3)})`);
+      const n = p.moons.length; p.moons.forEach((m, k) => { const b = t * 1.4 + k * 2 * Math.PI / n, mr = p.pr + 8, [mx, my] = proj(wx + mr * Math.cos(b), wz + mr * Math.sin(b)); m.setAttribute('cx', (mx - x).toFixed(1)); m.setAttribute('cy', (my - y).toFixed(1)); });
+      p.g.setAttribute('opacity', WHO && WHO !== p.pid ? '.35' : '1');
+      (d < 0 ? bk : fr).push(p); });
+    bk.sort((a, b) => a.d - b.d).forEach(p => back.appendChild(p.g)); fr.sort((a, b) => a.d - b.d).forEach(p => front.appendChild(p.g));
+    const u = (t % 12) / 12;
+    if (!RM && cmText.textContent && u < .3){ const q = u / .3; cm.setAttribute('opacity', Math.min(1, Math.sin(q * Math.PI) * 1.6).toFixed(2)); cm.setAttribute('transform', `translate(${(W * (.04 + .6 * q)).toFixed(1)} ${(H * (.1 + .14 * q)).toFixed(1)})`); }
+    else cm.setAttribute('opacity', 0);
+  }
+  function loop(){
+    if (RM || raf) return;
+    const step = now => { raf = 0; if (!visible || document.hidden || !svg.isConnected) return; if (now - last > 30){ last = now; draw(); } raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  }
+  return {
+    render(host){
+      if (!svg) init(host);
+      const s = JSON.stringify([TEAM.map(t => [t.pid, t.name, t.total, t.done, t.review]), DELETED.length, (HIST[0] || {}).at || '']);
+      if (s !== sig){ sig = s; build(TEAM, DELETED, WHO); }
+      draw(); loop();
+    }
+  };
+})();
 
 /* ── ring strip: tap a friend to filter ───────────────────────────── */
 function ring(t){
@@ -720,7 +849,7 @@ function render(){
   $('sum-n').textContent = `${dn}/${ROWS.length} done`;
   const days = Math.max(0, Math.floor((DEADLINE - Date.now()) / 864e5));
   $('mstats').innerHTML = `<div><b>${days}</b><span class="lbl">days to summit</span></div><div><b>${dn}/${ROWS.length}</b><span class="lbl">steps climbed</span></div><div><b style="color:var(--am)">${rv}</b><span class="lbl">proof waiting</span></div>`;
-  $('orb').innerHTML = orbit();
+  SOL.render($('orb'));
   const sx = $('strip').scrollLeft; $('strip').innerHTML = strip(); $('strip').scrollLeft = sx;
   const cols = $('cols'), cx = cols.scrollLeft, ls = [...cols.querySelectorAll('.list')].map(l => l.scrollTop);
   cols.innerHTML = board(); cols.scrollLeft = cx;
