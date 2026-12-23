@@ -49,6 +49,25 @@ header.top h1{margin:4px 0 2px;font-size:clamp(28px,5vw,44px);font-weight:600;le
 .btn.ghost{background:transparent}
 .btn.bad{border-color:rgba(255,77,109,.5);color:var(--bad);background:transparent}
 .btn:disabled{opacity:.5;cursor:default}
+.cyc{margin:0 0 16px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.cyc .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 10px}
+.pst .pb{display:block;height:6px;border-radius:3px;background:#2B2621}
+.pst.done .pb{background:#FFB020}
+.pst.cur .pb{background:linear-gradient(90deg,#FFB020,#FF6B4A);box-shadow:0 0 12px rgba(255,107,74,.55)}
+.pst .pl{display:block;font-size:11px;margin-top:6px;color:var(--mute);font-family:'JetBrains Mono',monospace;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pst.cur .pl{color:var(--ink)}.pst.done .pl{color:#FFB020}
+.cyc h3{margin:0;font-size:16px;font-weight:600}
+.cyc p{margin:4px 0 0;font-size:13px;color:var(--mute);line-height:1.45}
+.cyc .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.apill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:rgba(255,176,32,.14);color:#FFB020;border:1px solid rgba(255,176,32,.35);margin-left:6px;vertical-align:1px;font-weight:500}
+.lk{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;opacity:.7}
+.askc{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--bg)}
+.askc .ah{display:flex;gap:6px 8px;align-items:baseline;flex-wrap:wrap}
+.askc .why{font-size:14px;margin:8px 0 0;color:var(--soft);overflow-wrap:anywhere}
+.askc .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ast{font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid;margin-left:auto;white-space:nowrap}
+.prog{height:8px;border-radius:4px;background:#2B2621;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:linear-gradient(90deg,#FFB020,#FF6B4A)}
+
 .pp{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #3D352C;background:var(--panel);color:var(--soft);cursor:pointer;font-weight:500;font-size:14px}
 .pp.on{background:var(--cy);border-color:var(--cy);color:#11100E}
 .chip{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid #3D352C;font-size:12px;color:var(--soft);white-space:nowrap}
@@ -417,24 +436,35 @@ function splitEqual(amount, ids) {
 function renderShell() {
   const d = S.data, t = d.trip;
   $('tripName').textContent = t.name;
-  $('tripMeta').textContent = 'Hisaab \u00b7 ' + (isArch() ? 'archived \u00b7 read only' : (t.status || 'trip'));
+  $('tripMeta').textContent = 'Hisaab \u00b7 ' + (isArch() ? 'archived \u00b7 read only' : PHL[phase()].toLowerCase());
   $('tripSub').textContent = dt(t.start) + ' to ' + dt(t.end) + ' \u00b7 ' + t.place + ' \u00b7 ' + S.D.n + ' friends';
   $('meName').textContent = d.me.name + ' \u00b7 ' + d.me.role;
   $('meAv').textContent = d.me.name.slice(0, 1); $('meAv').style.background = S.D.col[d.me.id] || '#FFB020';
   const pick = $('tripPick');
-  if (d.trips.length > 1) { pick.innerHTML = d.trips.map((x) => '<option value="' + esc(x.id) + '"' + (x.id === t.id ? ' selected' : '') + '>' + esc(x.name) + (/archiv/i.test(String(x.status || '')) ? ' (archived)' : '') + '</option>').join(''); pick.classList.remove('hidden'); }
+  if (d.trips.length > 1) { pick.innerHTML = d.trips.map((x) => '<option value="' + esc(x.id) + '"' + (x.id === t.id ? ' selected' : '') + '>' + esc(x.name) + (/archiv/i.test(String(x.status || '')) ? ' (archived)' : x.phase === 'closed' ? ' (closed)' : '') + '</option>').join(''); pick.classList.remove('hidden'); }
   $('viewName').textContent = (VIEWS.concat(XVIEWS).find((x) => x[0] === S.view) || VIEWS[0])[1]; $('mbarTrip').textContent = S.view === 'goals' ? 'due 9 Dec 2027' : S.view === 'gifts' ? 'only you' : t.name;
   const nb = ([k, l]) => '<button data-v="' + k + '" class="' + (S.view === k ? 'on' : '') + '" aria-label="' + l + '"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[k] + '</svg><span>' + l + '</span></button>';
   $('botnav').innerHTML = VIEWS.map(nb).join('') + '<div class="dsec lbl">Friends</div>' + xviews().map(nb).join('');
-  $('fab').classList.toggle('hidden', !canEdit() || isX(S.view));
+  $('fab').classList.toggle('hidden', !(canEdit() || canAsk()) || isX(S.view)); $('fab').setAttribute('aria-label', canAsk() ? 'Ask to add a spend' : 'Add an expense');
   document.querySelector('header.top > div').classList.toggle('hidden', isX(S.view)); if (isX(S.view)) pick.classList.add('hidden');
 }
 const isArch = () => !!(S.data && S.data.trip && /archiv/i.test(String(S.data.trip.status || '')));
 const canRole = () => S.data && (S.data.me.role === 'editor' || S.data.me.role === 'admin');
-const canEdit = () => canRole() && !isArch();
+const PH = ['add', 'review', 'settle', 'feedback'];
+const PHL = { add: 'Add expenses', review: 'Review expenses', settle: 'Settle expenses', feedback: 'Feedback and closure', closed: 'Closed' };
+const PHS = { add: 'Add', review: 'Review', settle: 'Settle', feedback: 'Close' };
+const PHT = { add: 'Add', review: 'Review', settle: 'Settle', feedback: 'Feedback' };
+const phase = () => !S.data || !S.data.trip ? 'add' : isArch() ? 'closed' : (S.data.trip.phase || 'add');
+const isAdmin = () => !!(S.data && S.data.me.role === 'admin');
+const canEdit = () => canRole() && !isArch() && (phase() === 'add' || (phase() === 'review' && isAdmin()));
+const canAsk = () => canRole() && !isAdmin() && phase() === 'review';
+const canPay = () => canRole() && phase() === 'settle';
+const asks = () => (S.data && S.data.asks) || [];
+const pendingAsks = () => asks().filter((a) => a.status === 'pending');
+const LOCK = '<svg class="lk" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-label="locked"><rect x="2" y="5.5" width="8" height="5.5" rx="1.2"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg>';
 function setDrawer(open) { const d = $('drawer'); if (!d) return; d.classList.toggle('open', open); d.setAttribute('aria-hidden', open ? 'false' : 'true'); $('drawerBg').classList.toggle('hidden', !open); $('burger').setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) { const on = d.querySelector('button.on') || d.querySelector('button'); if (on) on.focus({ preventScroll: true }); } }
 function go(v) { if (v === 'goals' || v === 'gifts') { location.href = v + '.html'; return; } setDrawer(false); S.view = v; if (S.pending) { flushPending(); } else { renderShell(); render(); } window.scrollTo({ top: 0 }); }
-function render() { const f = { trips: vTrips, deck: vDeck, ledger: vLedger, shares: vShares, story: vStory, settle: vSettle, feedback: vFeedback, activity: vActivity, goals: vGoals, gifts: vGifts }[S.view]; $('view').innerHTML = f(); }
+function render() { const f = { trips: vTrips, deck: vDeck, ledger: vLedger, shares: vShares, story: vStory, settle: vSettle, feedback: vFeedback, activity: vActivity, goals: vGoals, gifts: vGifts }[S.view]; $('view').innerHTML = (S.view !== 'trips' && !isX(S.view) ? phaseBar() : '') + f(); }
 
 /* ---------- charts ---------- */
 function orbitSvg() {
@@ -606,7 +636,7 @@ function kpi(l, v, s, c) { return '<div class="panel kpi"><span class="lbl">' + 
 function expItem(e) {
   const D = S.D, me = S.data.me.id, payers = Object.keys(e.paid), mine = e.share[me] || 0;
   const pl = payers.length > 2 ? payers.length + ' people' : payers.map((p) => D.names[p] || p).join(', ');
-  return '<div class="item' + (e.deleted ? ' gone' : '') + '" data-exp="' + esc(e.id) + '" role="button" tabindex="0"><span class="dot" style="background:' + (CATCOL[e.cat] || '#E3D8C4') + ';width:12px;height:12px;border-radius:50%"></span><div class="t"><b>' + esc(e.title) + '</b><span>' + esc(e.cat) + ' \u00b7 paid by ' + esc(pl) + ' \u00b7 ' + Object.keys(e.share).length + ' share' + (e.receipt ? ' \u00b7 receipt' : '') + (e.deleted ? ' \u00b7 deleted by ' + esc(e.deletedBy || 'someone') : '') + '</span></div><div class="a"><span class="num">' + inr(e.amount, e.amount % 1 !== 0) + '</span><small class="num">' + (mine ? 'you ' + inr(mine) : 'not in it') + '</small></div></div>';
+  return '<div class="item' + (e.deleted ? ' gone' : '') + '" data-exp="' + esc(e.id) + '" role="button" tabindex="0"><span class="dot" style="background:' + (CATCOL[e.cat] || '#E3D8C4') + ';width:12px;height:12px;border-radius:50%"></span><div class="t"><b>' + (!e.deleted && !isArch() && phase() !== 'add' && !canEdit() ? LOCK : '') + esc(e.title) + (pendingAsks().some((a) => a.expense === e.id) ? '<span class="apill">ask waiting</span>' : '') + '</b><span>' + esc(e.cat) + ' \u00b7 paid by ' + esc(pl) + ' \u00b7 ' + Object.keys(e.share).length + ' share' + (e.receipt ? ' \u00b7 receipt' : '') + (e.deleted ? ' \u00b7 deleted by ' + esc(e.deletedBy || 'someone') : '') + '</span></div><div class="a"><span class="num">' + inr(e.amount, e.amount % 1 !== 0) + '</span><small class="num">' + (mine ? 'you ' + inr(mine) : 'not in it') + '</small></div></div>';
 }
 function vLedger() {
   const D = S.D, q = S.q.toLowerCase();
@@ -616,7 +646,7 @@ function vLedger() {
   if (S.cat) ex = ex.filter((e) => e.cat === S.cat);
   if (S.who) ex = ex.filter((e) => e.share[S.who] || e.paid[S.who]);
   const cats = Object.keys(D.bycat).sort();
-  let h = '<section class="panel"><div class="ph"><h2>Ledger</h2><span class="lbl">' + ex.length + ' of ' + S.data.expenses.length + '</span></div>' +
+  let h = asksPanel() + '<section class="panel"><div class="ph"><h2>Ledger</h2><span class="lbl">' + ex.length + ' of ' + S.data.expenses.length + '</span></div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px"><input id="q" placeholder="Search" value="' + esc(S.q) + '" style="flex:2 1 200px" aria-label="Search expenses">' +
     '<select id="fcat" style="flex:1 1 140px" aria-label="Category"><option value="">All categories</option>' + cats.map((c) => '<option' + (c === S.cat ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select>' +
     '<select id="fwho" style="flex:1 1 140px" aria-label="Person"><option value="">Everyone</option>' + D.ids.map((p) => '<option value="' + esc(p) + '"' + (p === S.who ? ' selected' : '') + '>' + esc(D.names[p]) + '</option>').join('') + '</select>' + (nDel ? '<button class="btn ghost" id="showdel" aria-pressed="' + S.showDel + '">' + (S.showDel ? 'Hide deleted' : 'Show deleted (' + nDel + ')') + '</button>' : '') + '</div><div class="list">';
@@ -645,31 +675,31 @@ function settleRows(short) {
   return D.transfers.map(([f, t, a]) => {
     const link = D.upi[t] ? 'upi://pay?pa=' + encodeURIComponent(D.upi[t]) + '&pn=' + encodeURIComponent(D.names[t]) + '&am=' + a.toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('Hisaab ' + S.data.trip.name) : '';
     return '<div class="srow"><span class="n">' + esc(D.names[f]) + '</span><span class="ar">\u2192</span><span class="n">' + esc(D.names[t]) + '</span><span class="amt num">' + inr(a, true) + '</span>' +
-      (short ? '' : '<span style="display:flex;gap:8px;width:100%;justify-content:flex-end">' + (link && f === me ? '<a class="btn pri" href="' + esc(link) + '">Pay by UPI</a>' : '') + (canEdit() ? '<button class="btn" data-markpaid="' + esc(f + '|' + t + '|' + a) + '">Mark paid</button>' : '') + '</span>') + '</div>';
+      (short ? '' : '<span style="display:flex;gap:8px;width:100%;justify-content:flex-end">' + (link && f === me && phase() === 'settle' ? '<a class="btn pri" href="' + esc(link) + '">Pay by UPI</a>' : '') + (canPay() ? '<button class="btn" data-markpaid="' + esc(f + '|' + t + '|' + a) + '">Mark paid</button>' : '') + '</span>') + '</div>';
   }).join('') + (short ? '<button class="btn ghost" data-go="settle" style="margin-top:12px">Open settle-up</button>' : '');
 }
 function vSettle() {
   const D = S.D, me = S.data.me;
   const pays = S.data.payments.slice().sort((a, b) => b.date.localeCompare(a.date));
-  return (isArch() ? archBanner() : '') + '<div class="row"><section class="panel"><div class="ph"><h2>' + (D.transfers.length ? 'Settle up in ' + D.transfers.length + ' payment' + (D.transfers.length > 1 ? 's' : '') : 'Everyone is square') + '</h2><span class="lbl">fewest transfers</span></div>' + settleRows(false) +
+  return (isArch() ? archBanner() : settleState()) + '<div class="row"><section class="panel"><div class="ph"><h2>' + (D.transfers.length ? 'Settle up in ' + D.transfers.length + ' payment' + (D.transfers.length > 1 ? 's' : '') : 'Everyone is square') + '</h2><span class="lbl">fewest transfers</span></div>' + settleRows(false) +
     '<p class="mute" style="font-size:13px;margin:12px 0 0">Pay by UPI shows for the person paying, once the person getting the money has saved a UPI ID. It opens your UPI app with the amount filled in, and you confirm there. Mark paid once the money has gone.</p></section>' +
     '<section class="panel"><div class="ph"><h2>Balances</h2></div>' + D.ids.map((p) => '<div class="srow"><span class="n">' + esc(D.names[p]) + '</span><span class="amt num" style="color:' + (D.bal[p] < -0.004 ? '#FF6B4A' : '#FFB020') + '">' + (D.bal[p] > 0 ? '+' : '') + inr(D.bal[p], true) + '</span></div>').join('') +
     '<div style="margin-top:16px;display:flex;flex-direction:column;gap:8px"><label class="f">Your UPI ID, so friends can pay you<input id="myupi" value="' + esc(me.upi) + '" placeholder="name@bank" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="done"></label>' + (canRole() ? '<button class="btn" id="saveupi">Save UPI ID</button><span id="upimsg" class="mute" style="font-size:13px" aria-live="polite">' + (me.upi ? 'Saved: ' + esc(me.upi) : 'No UPI ID saved yet') + '</span>' : '<span class="mute" style="font-size:13px">Only friends who can edit this trip can save a UPI ID.</span>') + '</div></section></div>' +
     '<section class="panel" style="margin-top:16px"><div class="ph"><h2>Payments made</h2><span class="lbl">' + pays.length + '</span></div>' +
-    (pays.length ? pays.map((x) => '<div class="srow"><span class="lbl" style="min-width:56px">' + dt(x.date) + '</span><span class="n">' + esc(D.names[x.from] || x.from) + '</span><span class="ar">\u2192</span><span class="n">' + esc(D.names[x.to] || x.to) + '</span><span class="mute" style="font-size:12px">' + esc(x.method) + (x.note ? ' \u00b7 ' + esc(x.note) : '') + '</span><span class="amt num">' + inr(x.amount, true) + '</span>' + (canEdit() ? '<button class="btn ghost" data-delpay="' + esc(x.id) + '" aria-label="Delete payment">Delete</button>' : '') + '</div>').join('') : '<p class="mute">None yet.</p>') + delPays() + '</section>';
+    (pays.length ? pays.map((x) => '<div class="srow"><span class="lbl" style="min-width:56px">' + dt(x.date) + '</span><span class="n">' + esc(D.names[x.from] || x.from) + '</span><span class="ar">\u2192</span><span class="n">' + esc(D.names[x.to] || x.to) + '</span><span class="mute" style="font-size:12px">' + esc(x.method) + (x.note ? ' \u00b7 ' + esc(x.note) : '') + '</span><span class="amt num">' + inr(x.amount, true) + '</span>' + (canPay() ? '<button class="btn ghost" data-delpay="' + esc(x.id) + '" aria-label="Delete payment">Delete</button>' : '') + '</div>').join('') : '<p class="mute">None yet.</p>') + delPays() + '</section>';
 }
 function delPays() {
   const D = S.D, L = (S.data.allPayments || []).filter((x) => x.deleted);
   if (!L.length) return '';
-  return '<details style="margin-top:12px"><summary class="lbl" style="cursor:pointer">Deleted payments (' + L.length + ')</summary>' + L.map((x) => '<div class="srow" style="opacity:.6"><span class="lbl" style="min-width:56px">' + dt(x.date) + '</span><span class="n" style="text-decoration:line-through">' + esc(D.names[x.from] || x.from) + ' \u2192 ' + esc(D.names[x.to] || x.to) + '</span><span class="mute" style="font-size:12px">deleted by ' + esc(x.deletedBy || 'someone') + (x.deletedAt ? ' \u00b7 ' + esc(x.deletedAt) : '') + '</span><span class="amt num" style="text-decoration:line-through">' + inr(x.amount, true) + '</span>' + (canEdit() ? '<button class="btn ghost" data-restorepay="' + esc(x.id) + '">Restore</button>' : '') + '</div>').join('') + '</details>';
+  return '<details style="margin-top:12px"><summary class="lbl" style="cursor:pointer">Deleted payments (' + L.length + ')</summary>' + L.map((x) => '<div class="srow" style="opacity:.6"><span class="lbl" style="min-width:56px">' + dt(x.date) + '</span><span class="n" style="text-decoration:line-through">' + esc(D.names[x.from] || x.from) + ' \u2192 ' + esc(D.names[x.to] || x.to) + '</span><span class="mute" style="font-size:12px">deleted by ' + esc(x.deletedBy || 'someone') + (x.deletedAt ? ' \u00b7 ' + esc(x.deletedAt) : '') + '</span><span class="amt num" style="text-decoration:line-through">' + inr(x.amount, true) + '</span>' + (canPay() ? '<button class="btn ghost" data-restorepay="' + esc(x.id) + '">Restore</button>' : '') + '</div>').join('') + '</details>';
 }
 function changes(list) {
   const g = []; const by = {};
   list.forEach((h) => { if (!by[h.cid]) { by[h.cid] = { cid: h.cid, at: h.at, who: h.who, action: h.action, kind: h.kind, item: h.item, rows: [] }; g.push(by[h.cid]); } by[h.cid].rows.push(h); });
   return g.sort((a, b) => String(b.at).localeCompare(String(a.at)) || String(b.cid).localeCompare(String(a.cid)));
 }
-const ACT = { add: 'added', edit: 'edited', delete: 'deleted', restore: 'restored', receipt: 'attached a receipt to', import: 'imported' };
-const ACOL = { add: '#FFB020', edit: '#6FA8DC', delete: '#FF5C5C', restore: '#7FD1B9', receipt: '#E58FD0', import: '#B8AE9C' };
+const ACT = { add: 'added', edit: 'edited', delete: 'deleted', restore: 'restored', receipt: 'attached a receipt to', import: 'imported', phase: 'moved the trip on', 'phase back': 'stepped the trip back', ask: 'asked for a change', withdraw: 'took back an ask', approve: 'approved', reject: 'rejected an ask' };
+const ACOL = { add: '#FFB020', edit: '#6FA8DC', delete: '#FF5C5C', restore: '#7FD1B9', receipt: '#E58FD0', import: '#B8AE9C', phase: '#FF6B4A', 'phase back': '#B8AE9C', ask: '#9AA6FF', withdraw: '#B8AE9C', approve: '#7FD1B9', reject: '#FF5C5C' };
 function changeRows(c) {
   if (c.action === 'import') return '<div class="mute hrow">Brought in from Splitwise: ' + esc(c.rows[0].now) + '</div>';
   return c.rows.filter((r) => r.field).map((r) => '<div class="hrow"><span class="hf">' + esc(r.field) + '</span>' + (r.old !== '' && r.old != null ? '<span class="hold">' + esc(r.old) + '</span><span class="ar">\u2192</span>' : '') + '<span class="hnew">' + (r.now !== '' && r.now != null ? esc(r.now) : '<i class="mute">empty</i>') + '</span></div>').join('');
@@ -677,8 +707,8 @@ function changeRows(c) {
 function changeCard(c, withTitle) {
   const x = c.kind === 'expense' ? S.data.allExpenses.find((e) => e.id === c.item) : null;
   const py = c.kind === 'payment' ? (S.data.allPayments || []).find((q) => q.id === c.item) : null;
-  const what = c.kind === 'feedback' ? 'feedback' : c.kind === 'person' ? 'a friend\u2019s name' : c.kind === 'expense' ? (x ? esc(x.title) : 'an expense') : (py ? 'the payment ' + esc(S.D.names[py.from] || py.from) + ' \u2192 ' + esc(S.D.names[py.to] || py.to) + ' ' + inr(py.amount) : 'a payment');
-  return '<div class="hc"' + (x && withTitle ? ' data-exp="' + esc(x.id) + '" role="button" tabindex="0"' : '') + '><div class="hh"><span class="hdot" style="background:' + (ACOL[c.action] || '#B8AE9C') + '"></span><b>' + esc(c.who) + '</b> <span class="mute">' + (ACT[c.action] || esc(c.action)) + (withTitle ? ' ' + what : '') + '</span><span class="lbl num" style="margin-left:auto">' + esc(c.at) + '</span></div>' + changeRows(c) + '</div>';
+  const what = c.kind === 'trip' || c.kind === 'request' ? '' : c.kind === 'expense' && c.action === 'approve' ? 'a change to ' + (x ? esc(x.title) : 'an expense') : c.kind === 'feedback' ? 'feedback' : c.kind === 'person' ? 'a friend\u2019s name' : c.kind === 'expense' ? (x ? esc(x.title) : 'an expense') : (py ? 'the payment ' + esc(S.D.names[py.from] || py.from) + ' \u2192 ' + esc(S.D.names[py.to] || py.to) + ' ' + inr(py.amount) : 'a payment');
+  return '<div class="hc"' + (x && withTitle ? ' data-exp="' + esc(x.id) + '" role="button" tabindex="0"' : '') + '><div class="hh"><span class="hdot" style="background:' + (ACOL[c.action] || '#B8AE9C') + '"></span><b>' + esc(c.who) + '</b> <span class="mute">' + (c.kind === 'request' && c.action === 'approve' ? 'approved an ask' : ACT[c.action] || esc(c.action)) + (withTitle && what ? ' ' + what : '') + '</span><span class="lbl num" style="margin-left:auto">' + esc(c.at) + '</span></div>' + changeRows(c) + '</div>';
 }
 /* ---------- trips: compare every trip you can see ---------- */
 function archBanner() {
@@ -700,7 +730,7 @@ function tSpark(t) {
 }
 function tTicket(t) {
   const cur = t.id === S.data.trip.id;
-  return '<div class="tk' + (cur ? ' sel' : '') + '" data-topen="' + esc(t.id) + '" role="button" tabindex="0" aria-label="Open ' + esc(t.name) + '"><div class="st" style="background:' + t.col + '"></div><div class="bd"><div class="nm">' + esc(t.short) + (t.archived ? '<span class="badge">\ud83d\udd12 ARCHIVED</span>' : '<span class="badge live">ACTIVE</span>') + '</div><div class="mt">' + esc(t.when) + ' \u00b7 ' + t.days + ' days \u00b7 ' + t.n + ' friends</div><div style="margin-top:8px">' + tSpark(t) + '</div></div><div class="rt"><div class="big num">' + kk(t.total) + '</div><div class="mt num">' + inr(t.phd) + '/head/day</div>' + (cur ? '<div class="mt" style="color:var(--cy)">open now</div>' : '') + '</div></div>';
+  return '<div class="tk' + (cur ? ' sel' : '') + '" data-topen="' + esc(t.id) + '" role="button" tabindex="0" aria-label="Open ' + esc(t.name) + '"><div class="st" style="background:' + t.col + '"></div><div class="bd"><div class="nm">' + esc(t.short) + (t.archived || t.phase === 'closed' ? '<span class="badge">\ud83d\udd12 CLOSED</span>' : '<span class="badge live">' + (PHT[t.phase] || 'Add').toUpperCase() + '</span>') + '</div><div class="mt">' + esc(t.when) + ' \u00b7 ' + t.days + ' days \u00b7 ' + t.n + ' friends</div><div style="margin-top:8px">' + tSpark(t) + '</div></div><div class="rt"><div class="big num">' + kk(t.total) + '</div><div class="mt num">' + inr(t.phd) + '/head/day</div>' + (cur ? '<div class="mt" style="color:var(--cy)">open now</div>' : '') + '</div></div>';
 }
 function tButterfly(a, b) {
   const pa = (c) => (a.cats[c] || 0) / a.n, pb = (c) => (b.cats[c] || 0) / b.n, cats = CATS.filter((c) => pa(c) >= 300 || pb(c) >= 300);
@@ -816,7 +846,7 @@ function vTrips() {
       (T.length > 1 ? '<div class="insight" style="margin-top:16px">Per head per day went from ' + inr(T[0].phd) + ' on ' + esc(T[0].short) + ' to ' + inr(T[T.length - 1].phd) + ' on ' + esc(T[T.length - 1].short) + '.</div>' : '');
   }
   return sw + '<div class="row"><section class="panel"><div class="ph"><h2>Your trips</h2><span class="lbl">tap one to open its charts</span></div>' + T.slice().reverse().map(tTicket).join('') +
-    '<p class="mute" style="font-size:13px;margin:8px 0 0">\ud83d\udd12 Archived trips were settled in Splitwise. Their charts all work, but nothing can be added or changed.</p></section>' +
+    '<p class="mute" style="font-size:13px;margin:8px 0 0">\ud83d\udd12 Closed trips are read only. The older ones were settled in Splitwise. Their charts all work, but nothing can be added or changed.</p></section>' +
     (T.length > 1 ? tFaceoff(T) : '') + '</div>';
 }
 function vActivity() {
@@ -1028,7 +1058,7 @@ function showExpense(id) {
   openModal('<div class="ph" style="margin:0"><span class="lbl">' + dt(e.date) + ' \u00b7 ' + esc(e.cat) + '</span><button class="btn ghost" data-close>Close</button></div>' + (e.deleted ? '<div class="delbar">Deleted by ' + esc(e.deletedBy || 'someone') + ' on ' + esc(e.deletedAt || '') + '. It no longer counts in anyone\'s balance.</div>' : '') + '<h2 style="margin:0;font-size:24px">' + esc(e.title) + '</h2><div class="num" style="font-size:32px;color:#FFB020">' + inr(e.amount, true) + '</div>' +
     '<div>' + ppl.map((p) => '<div class="srow"><span class="n">' + esc(D.names[p]) + '</span><span class="mute" style="font-size:13px">' + (e.paid[p] ? 'paid ' + inr(e.paid[p], true) : '') + '</span><span class="amt num">' + (e.share[p] ? 'share ' + inr(e.share[p], true) : '') + '</span></div>').join('') + '</div>' +
     (e.note ? '<p class="mute" style="margin:0">' + esc(e.note) + '</p>' : '') + '<p class="mute" style="margin:0;font-size:12px">Paid via ' + esc(e.method || '-') + ' \u00b7 added ' + esc(e.at) + '</p><div id="rcpt"></div>' +
-    '<div style="display:flex;flex-wrap:wrap;gap:8px">' + (e.receipt ? '<button class="btn" data-rcpt="' + esc(e.id) + '">Show receipt</button>' : '') + (canEdit() && e.deleted ? '<button class="btn pri" data-restore="' + esc(e.id) + '">Restore</button>' : '') + (canEdit() && !e.deleted ? '<button class="btn" data-edit="' + esc(e.id) + '">Edit</button><label class="btn" style="cursor:pointer">' + (e.receipt ? 'Replace receipt' : 'Add receipt') + '<input type="file" accept="image/*,application/pdf" data-up="' + esc(e.id) + '" class="hidden"></label><button class="btn bad" data-del="' + esc(e.id) + '">Delete</button>' : '') + '</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px">' + (e.receipt ? '<button class="btn" data-rcpt="' + esc(e.id) + '">Show receipt</button>' : '') + (canEdit() && e.deleted ? '<button class="btn pri" data-restore="' + esc(e.id) + '">Restore</button>' : '') + (canEdit() && !e.deleted ? '<button class="btn" data-edit="' + esc(e.id) + '">Edit</button><label class="btn" style="cursor:pointer">' + (e.receipt ? 'Replace receipt' : 'Add receipt') + '<input type="file" accept="image/*,application/pdf" data-up="' + esc(e.id) + '" class="hidden"></label><button class="btn bad" data-del="' + esc(e.id) + '">Delete</button>' : '') + (canAsk() && !e.deleted ? '<button class="btn pri" data-askedit="' + esc(e.id) + '">Ask for a change</button><button class="btn" data-askdel="' + esc(e.id) + '">Ask to delete</button>' : '') + '</div>' + asks().filter((a) => a.expense === e.id && a.status === 'pending').map((a) => askCard(a)).join('') +
     '<div class="ph" style="margin:8px 0 0"><h2 style="font-size:16px">History</h2><span class="lbl">' + H.length + ' change' + (H.length === 1 ? '' : 's') + '</span></div><div class="hist">' + (H.length ? H.map((c) => changeCard(c, false)).join('') : '<p class="mute" style="margin:0">No changes recorded.</p>') + '</div>');
 }
 let F = null;
@@ -1039,6 +1069,7 @@ function editExpense(id) {
   if (e) { const eq = splitEqual(e.amount, F.inc); if (F.inc.every((p) => Math.abs(eq[p] - e.share[p]) < 0.011)) F.mode = 'equal'; }
   drawForm();
 }
+function askForm(kind, id) { editExpense(id); F.ask = kind; F.reason = ''; F.hasRc = false; drawForm(); }
 function drawForm(err) {
   const D = S.D;
   const amt = parseFloat(F.amount) || 0;
@@ -1047,7 +1078,7 @@ function drawForm(err) {
     (F.mode === 'exact' ? '<input class="amt num" inputmode="decimal" data-ex="' + esc(p) + '" value="' + (F.inc.includes(p) ? esc(F.exact[p] ?? '') : '') + '"' + (F.inc.includes(p) ? '' : ' disabled') + ' aria-label="Share for ' + esc(D.names[p]) + '">' : '<span class="num mute" style="width:120px;text-align:right">' + (F.inc.includes(p) ? inr(eq[p] || 0, true) : '-') + '</span>') + '</label>').join('');
   const payRows = F.payer === '__multi' ? D.ids.map((p) => '<div class="prow"><span class="nm">' + esc(D.names[p]) + '</span><input class="amt num" inputmode="decimal" data-pd="' + esc(p) + '" value="' + esc(F.paid[p] ?? '') + '" aria-label="Paid by ' + esc(D.names[p]) + '"></div>').join('') : '';
   const exSum = F.inc.reduce((t, p) => t + (parseFloat(F.exact[p]) || 0), 0);
-  openModal('<div class="ph" style="margin:0"><h2>' + (F.id ? 'Edit expense' : 'Add an expense') + '</h2><button class="btn ghost" data-close>Cancel</button></div>' +
+  openModal('<div class="ph" style="margin:0"><h2>' + (F.ask === 'add' ? 'Ask to add a spend' : F.ask ? 'Ask for a change' : F.id ? 'Edit expense' : 'Add an expense') + '</h2><button class="btn ghost" data-close>Cancel</button></div>' +
     '<label class="f">What was it<input id="f_title" value="' + esc(F.title) + '" maxlength="120" placeholder="Dinner at the villa"></label>' +
     '<div style="display:flex;gap:10px"><label class="f" style="flex:1">Amount (\u20b9)<input id="f_amt" class="num" inputmode="decimal" value="' + esc(F.amount) + '"></label><label class="f" style="flex:1">Date<input id="f_date" type="date" value="' + esc(F.date) + '"></label></div>' +
     '<div style="display:flex;gap:10px"><label class="f" style="flex:1">Category<select id="f_cat">' + CATS.map((c) => '<option' + (c === F.cat ? ' selected' : '') + '>' + c + '</option>').join('') + '</select></label><label class="f" style="flex:1">Paid via<select id="f_method">' + ['upi', 'cash', 'card', 'other'].map((m) => '<option' + (m === F.method ? ' selected' : '') + '>' + m + '</option>').join('') + '</select></label></div>' +
@@ -1057,8 +1088,8 @@ function drawForm(err) {
     (F.mode === 'exact' ? '<div class="ph" style="margin:0"><span class="lbl">Shares add up to</span><span class="num" style="color:' + (Math.abs(exSum - amt) < 0.011 ? '#FFB020' : '#FF4D6D') + '">' + inr(exSum, true) + ' of ' + inr(amt, true) + '</span></div>' : '') +
     '<label class="f">Note<input id="f_note" value="' + esc(F.note) + '" maxlength="300"></label>' +
     '<div class="f rpk">' + (F.rc ? '<div class="rpf"><span class="rpi">\ud83d\udcce</span><span class="rpn">' + esc(F.rc.name) + '<small>' + F.rc.kb + ' KB \u00b7 saved with the expense</small></span><button class="btn ghost" id="f_rcx">Remove</button></div>'
-      : '<label class="btn rpb">\ud83d\udcce ' + (F.hasRc ? 'Replace receipt' : 'Attach receipt') + '<span class="mute">photo or PDF</span><input type="file" accept="image/*,application/pdf" id="f_file" class="hidden"></label>') + '</div>' + (err ? '<p class="err" style="margin:0">' + esc(err) + '</p>' : '') +
-    '<button class="btn pri" id="f_save">' + (F.id ? 'Save changes' : 'Add expense') + '</button>', true);
+      : '<label class="btn rpb">\ud83d\udcce ' + (F.ask ? 'Attach the bill' : F.hasRc ? 'Replace receipt' : 'Attach receipt') + '<span class="mute">photo or PDF</span><input type="file" accept="image/*,application/pdf" id="f_file" class="hidden"></label>') + '</div>' + (F.ask ? '<label class="f">Why the change (Sai sees this)<textarea id="f_reason" rows="2" maxlength="300" placeholder="The bill shows a different amount">' + esc(F.reason || '') + '</textarea></label>' : '') + (err ? '<p class="err" style="margin:0">' + esc(err) + '</p>' : '') +
+    '<button class="btn pri" id="f_save">' + (F.ask ? 'Send to Sai' : F.id ? 'Save changes' : 'Add expense') + '</button>', true);
 }
 /* Phone photos are big: redraw images at most 1800px wide as JPEG so they upload fast and stay under 4 MB. */
 async function prepFile(file) {
@@ -1080,7 +1111,7 @@ async function prepFile(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 function readForm() {
-  F.title = $('f_title').value; F.amount = $('f_amt').value; F.date = $('f_date').value; F.cat = $('f_cat').value; F.method = $('f_method').value; F.note = $('f_note').value; F.payer = $('f_payer').value;
+  F.title = $('f_title').value; F.amount = $('f_amt').value; F.date = $('f_date').value; F.cat = $('f_cat').value; F.method = $('f_method').value; F.note = $('f_note').value; F.payer = $('f_payer').value; if ($('f_reason')) F.reason = $('f_reason').value;
   document.querySelectorAll('[data-ex]').forEach((i) => F.exact[i.dataset.ex] = i.value);
   document.querySelectorAll('[data-pd]').forEach((i) => F.paid[i.dataset.pd] = i.value);
 }
@@ -1095,7 +1126,16 @@ async function saveForm() {
   let paid = {};
   if (F.payer === '__multi') { S.D.ids.forEach((p) => { const v = r2(parseFloat(F.paid[p]) || 0); if (v) paid[p] = v; }); if (Math.abs(Object.values(paid).reduce((a, b) => a + b, 0) - amt) > 0.011) return drawForm('What each person paid needs to add up to ' + inr(amt, true) + '.'); }
   else paid[F.payer] = amt;
+  if (F.ask && !String(F.reason || '').trim()) return drawForm('Say why, so Sai can decide.');
   $('f_save').disabled = true;
+  if (F.ask) {
+    try {
+      const rc = F.rc;
+      await api('askChange', { ask: { trip: S.data.trip.id, kind: F.ask, id: F.id || '', reason: F.reason.trim(), mime: rc ? rc.mime : '', data: rc ? rc.data : '', expense: { title: F.title.trim(), amount: amt, date: F.date, cat: F.cat, method: F.method, note: F.note, paid: paid, share: share } } });
+      closeModal(); toast('Sent to Sai'); await boot();
+    } catch (e) { drawForm(e.message); }
+    return;
+  }
   try {
     const r = await api('saveExpense', { expense: { id: F.id || '', trip: S.data.trip.id, title: F.title.trim(), amount: amt, date: F.date, cat: F.cat, method: F.method, note: F.note, paid: paid, share: share } });
     const rc = F.rc, eid = (r && r.id) || F.id;
@@ -1103,6 +1143,108 @@ async function saveForm() {
     closeModal(); toast((F.id ? 'Saved' : 'Added') + (rc ? ' with receipt' : '')); await boot();
   }
   catch (e) { drawForm(e.message); }
+}
+
+/* ---------- trip cycle: phase bar, change asks, settle state ---------- */
+const PHNEXT = { add: 'Move to Review', review: 'Move to Settle', settle: 'Move to Feedback', feedback: 'Close the trip' };
+const PHWHY = {
+  review: 'Spends lock for everyone but you. Friends can still ask for a change to a spend, and you approve or reject each ask.',
+  settle: 'Spends freeze for everyone, you included. Settle up opens, so friends can pay what they owe and mark it paid.',
+  feedback: 'Settle up closes. Friends share positives, improvements and negatives about the trip.',
+  closed: 'The trip becomes read only. Everything stays in the sheet, and feedback can still be added.'
+};
+function phaseBar() {
+  if (!S.data || !S.data.trip || isArch()) return '';
+  const p = phase(), i = p === 'closed' ? 4 : PH.indexOf(p), adm = isAdmin(), pend = pendingAsks(), me = S.data.me.id;
+  const mine = pend.filter((a) => a.byId === me).length;
+  const steps = PH.map((k, j) => '<div class="pst' + (j < i ? ' done' : j === i ? ' cur' : '') + '"><span class="pb"></span><span class="pl">' + (j < i ? '\u2713 ' : '') + PHS[k] + '</span></div>').join('');
+  const head = p === 'closed' ? 'Trip closed \u00b7 read only' : 'Phase ' + (i + 1) + ' of 4 \u00b7 ' + PHL[p];
+  const hint = p === 'add' ? 'Everyone can add, change and delete spends.' + (adm ? ' Move to Review once every spend is in.' : '')
+    : p === 'review' ? (adm ? (pend.length ? pend.length + ' change ask' + (pend.length > 1 ? 's are' : ' is') + ' waiting for you.' : 'Spends are locked. Friends ask for changes, and you approve or reject them.')
+      : 'Spends are locked so nothing changes by surprise. Tap a spend to ask Sai for a change.' + (mine ? ' You have ' + mine + ' ask' + (mine > 1 ? 's' : '') + ' waiting.' : ''))
+    : p === 'settle' ? 'Spends are frozen. Pay what you owe and mark it paid.'
+    : p === 'feedback' ? 'Settle up is done. Share how the trip went' + (adm ? ', then close the trip.' : '. Sai closes the trip after.')
+    : 'Every spend, payment and change is kept. Nothing can be changed now.';
+  let acts = '';
+  if (p === 'review' && (adm ? pend.length : asks().some((a) => a.byId === me))) acts += '<button class="btn" data-asks="1">' + (adm ? 'See ' + pend.length + ' ask' + (pend.length > 1 ? 's' : '') : 'My asks') + '</button>';
+  if (adm) {
+    if (p !== 'closed') acts += '<button class="btn pri" data-phase="' + PH.concat('closed')[i + 1] + '"' + (p === 'review' && pend.length ? ' disabled' : '') + '>' + PHNEXT[p] + '</button>';
+    if (p !== 'add') acts += '<button class="btn ghost" data-phase="' + PH[i - 1] + '" data-back="1">Step back</button>';
+  }
+  const block = adm && p === 'review' && pend.length ? '<p style="color:#FFB020">Clear the ' + pend.length + ' ask' + (pend.length > 1 ? 's' : '') + ' first, then move to Settle.</p>' : '';
+  return '<section class="cyc" aria-label="Trip phase"><span class="lbl">Trip cycle</span><div class="steps">' + steps + '</div><h3>' + head + '</h3><p>' + hint + '</p>' + block + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</section>';
+}
+function phaseSheet(to, back) {
+  const from = phase(), D = S.D;
+  const why = back ? 'This opens the ' + PHL[to] + ' phase again. ' + (to === 'add' ? 'Everyone can change spends again.' : to === 'review' ? 'Spends lock again and friends can ask for changes.' : to === 'settle' ? 'Settle up opens again.' : 'Feedback is open, and you can close the trip again.') + ' The step back is kept in History.' : PHWHY[to] + ' The move is kept in History.';
+  const warn = !back && to === 'feedback' && D.transfers.length ? '<p class="err" style="margin:0">' + D.transfers.length + ' payment' + (D.transfers.length > 1 ? 's are' : ' is') + ' still open.</p>' : '';
+  openModal('<div class="ph" style="margin:0"><h2>' + (back ? 'Step back to ' + PHT[to] + '?' : to === 'closed' ? 'Close the trip?' : 'Move to ' + PHT[to] + '?') + '</h2><button class="btn ghost" data-close>Cancel</button></div><p class="mute" style="margin:0">' + esc(PHL[from]) + ' \u2192 ' + esc(PHL[to]) + '</p><p style="margin:0">' + why + '</p>' + warn +
+    '<button class="btn pri" id="ph_go" data-to="' + esc(to) + '">' + (back ? 'Step back' : to === 'closed' ? 'Close the trip' : 'Move to ' + PHT[to]) + '</button>');
+}
+function askLines(a) {
+  const D = S.D, e = a.expense ? S.data.allExpenses.find((x) => x.id === a.expense) : null, c = a.change || {};
+  const row = (f, o, n) => '<div class="hrow"><span class="hf">' + esc(f) + '</span>' + (o !== '' && o != null ? '<span class="hold">' + esc(o) + '</span><span class="ar">\u2192</span>' : '') + '<span class="hnew">' + esc(n) + '</span></div>';
+  const ppl = (m) => Object.keys(m || {}).map((p) => (D.names[p] || p) + ' ' + inr(m[p])).join(', ');
+  if (a.kind === 'delete') return e ? row('Delete', '', e.title + ' ' + inr(e.amount, true)) : '';
+  if (a.kind === 'add' || a.status === 'approved') return row('Spend', '', c.title + ' ' + inr(c.amount, true)) + row('Date', '', dt(c.date)) + row('Category', '', c.cat) + row('Paid by', '', ppl(c.paid)) + row('Split', '', Object.keys(c.share || {}).length + ' people');
+  if (!e) return '';
+  let h = '';
+  if (e.title !== c.title) h += row('What', e.title, c.title);
+  if (Math.abs(e.amount - c.amount) > 0.004) h += row('Amount', inr(e.amount, true), inr(c.amount, true));
+  if (e.date !== c.date) h += row('Date', dt(e.date), dt(c.date));
+  if (e.cat !== c.cat) h += row('Category', e.cat, c.cat);
+  if ((e.method || '') !== (c.method || '')) h += row('Paid via', e.method || '-', c.method || '-');
+  if ((e.note || '') !== (c.note || '')) h += row('Note', e.note || '-', c.note || '-');
+  const ids = {}; ['paid', 'share'].forEach((k) => { Object.keys(e[k] || {}).forEach((p) => ids[p] = 1); Object.keys(c[k] || {}).forEach((p) => ids[p] = 1); });
+  ['paid', 'share'].forEach((k) => Object.keys(ids).forEach((p) => { const o = (e[k] || {})[p] || 0, n = (c[k] || {})[p] || 0; if (Math.abs(o - n) > 0.004) h += row((k === 'paid' ? 'Paid by ' : 'Share of ') + (D.names[p] || p), o ? inr(o, true) : '-', n ? inr(n, true) : '-'); }));
+  return h;
+}
+function askCard(a, bare) {
+  const e = a.expense ? S.data.allExpenses.find((x) => x.id === a.expense) : null, c = a.change || {}, me = S.data.me.id;
+  const title = a.kind === 'add' ? 'add ' + (c.title || 'a spend') : (a.kind === 'delete' ? 'delete ' : 'change ') + (e ? e.title : 'a spend');
+  const SC = { pending: '#FFB020', approved: '#7FD1B9', rejected: '#FF4D6D', withdrawn: '#B8AE9C' };
+  const SL = { pending: 'waiting', approved: 'approved', rejected: 'rejected', withdrawn: 'taken back' };
+  let acts = '';
+  if (bare) acts = '';
+  else if (a.bill) acts += '<button class="btn ghost" data-askbill="' + esc(a.id) + '">See bill</button>';
+  if (!bare && a.status === 'pending' && isAdmin() && phase() === 'review') acts += '<button class="btn pri" data-askok="' + esc(a.id) + '">Approve</button><button class="btn" data-askno="' + esc(a.id) + '">Reject</button>';
+  if (!bare && a.status === 'pending' && a.byId === me) acts += '<button class="btn ghost" data-askwd="' + esc(a.id) + '">Take back</button>';
+  return '<div class="askc"><div class="ah"><b>' + esc(a.by) + '</b><span class="mute">asks to ' + esc(title) + '</span><span class="ast" style="color:' + SC[a.status] + ';border-color:' + SC[a.status] + '66">' + (SL[a.status] || esc(a.status)) + '</span></div>' +
+    '<div class="hist" style="margin-top:8px">' + askLines(a) + '</div><p class="why">\u201c' + esc(a.reason) + '\u201d</p>' +
+    '<p class="mute" style="margin:6px 0 0;font-size:12px">' + esc(a.at) + (a.decidedBy && a.status !== 'pending' ? ' \u00b7 ' + (a.status === 'withdrawn' ? 'taken back' : a.status + ' by ' + esc(a.decidedBy)) + ' ' + esc(a.decidedAt) : '') + (a.note ? ' \u00b7 \u201c' + esc(a.note) + '\u201d' : '') + '</p>' +
+    '<div id="ab_' + esc(a.id) + '"></div>' + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>';
+}
+function asksPanel() {
+  if (phase() !== 'review' && !asks().length) return '';
+  const me = S.data.me.id, P = pendingAsks().filter((a) => isAdmin() || a.byId === me);
+  if (!P.length) return '';
+  return '<section class="panel" style="margin-bottom:16px"><div class="ph"><h2>' + (isAdmin() ? 'Change asks' : 'Your asks') + '</h2><span class="lbl">' + P.length + ' waiting</span></div>' + P.map((a) => askCard(a)).join('') + '</section>';
+}
+function asksSheet() {
+  const me = S.data.me.id, L = asks().filter((a) => isAdmin() || a.byId === me).slice().reverse();
+  const P = L.filter((a) => a.status === 'pending'), O = L.filter((a) => a.status !== 'pending');
+  openModal('<div class="ph" style="margin:0"><h2>' + (isAdmin() ? 'Change asks' : 'Your asks') + '</h2><button class="btn ghost" data-close>Close</button></div>' +
+    (P.length ? P.map((a) => askCard(a)).join('') : '<p class="mute" style="margin:0">Nothing waiting.</p>') +
+    (O.length ? '<details><summary class="lbl" style="cursor:pointer">Earlier (' + O.length + ')</summary>' + O.map((a) => askCard(a)).join('') + '</details>' : ''));
+}
+function askDelete(id) {
+  const e = S.data.expenses.find((x) => x.id === id); if (!e) return;
+  openModal('<div class="ph" style="margin:0"><h2>Ask to delete</h2><button class="btn ghost" data-close>Cancel</button></div><p style="margin:0"><b>' + esc(e.title) + '</b> \u00b7 ' + inr(e.amount, true) + ' \u00b7 ' + dt(e.date) + '</p>' +
+    '<label class="f">Why delete it (Sai sees this)<textarea id="ad_reason" rows="2" maxlength="300" placeholder="It was added twice"></textarea></label><button class="btn pri" id="ad_go" data-id="' + esc(id) + '">Send to Sai</button>');
+}
+function askReject(id) {
+  openModal('<div class="ph" style="margin:0"><h2>Reject this ask?</h2><button class="btn ghost" data-close>Cancel</button></div>' + askCard(asks().find((a) => a.id === id), true) +
+    '<label class="f">A note for them (optional)<input id="rj_note" maxlength="300" placeholder="The bill matches what is there"></label><button class="btn bad" id="rj_go" data-id="' + esc(id) + '">Reject</button>');
+}
+function settleState() {
+  const p = phase(), D = S.D;
+  if (p === 'add' || p === 'review') return '<div class="lockn">\ud83d\udd12 <span>Settle up opens in the <b>Settle</b> phase. These amounts can still change until then.</span></div>';
+  const inv = D.ids.filter((x) => Math.abs(D.paid[x] - D.share[x]) > 0.5), done = inv.filter((x) => Math.abs(D.bal[x]) < 0.5).length;
+  const bar = inv.length ? '<div class="cyc" style="margin:0 0 16px"><div class="ph" style="margin:0"><h3>' + done + ' of ' + inv.length + ' settled</h3><span class="lbl num">' + Math.round(100 * done / inv.length) + '%</span></div><div class="prog"><i style="width:' + (100 * done / inv.length).toFixed(1) + '%"></i></div></div>' : '';
+  return bar + (p === 'settle' ? '' : '<div class="lockn" style="margin-bottom:16px">\ud83d\udd12 <span>Settle up is closed for this trip.</span></div>');
+}
+async function cycDo(action, body, msg) {
+  try { await api(action, body); closeModal(); toast(msg); await boot(); } catch (e) { toast(e.message); }
 }
 
 /* ---------- events ---------- */
@@ -1235,7 +1377,18 @@ document.addEventListener('click', async (ev) => {
   if (ds.exp) return showExpense(ds.exp);
   if (ds.close !== undefined) return closeModal();
   if (t.id === 'showdel') { S.showDel = !S.showDel; return render(); }
-  if (t.id === 'fab') return editExpense(null);
+  if (t.id === 'fab') { if (canAsk()) return askForm('add', null); return editExpense(null); }
+  if (ds.phase) return phaseSheet(ds.phase, ds.back === '1');
+  if (t.id === 'ph_go') { t.disabled = true; return cycDo('setPhase', { trip: S.data.trip.id, to: ds.to }, ds.to === 'closed' ? 'Trip closed' : 'Now in ' + PHL[ds.to]); }
+  if (ds.asks) return asksSheet();
+  if (ds.askedit) return askForm('edit', ds.askedit);
+  if (ds.askdel) return askDelete(ds.askdel);
+  if (t.id === 'ad_go') { const v = ($('ad_reason').value || '').trim(); if (!v) { toast('Say why, so Sai can decide'); $('ad_reason').focus(); return; } t.disabled = true; return cycDo('askChange', { ask: { trip: S.data.trip.id, kind: 'delete', id: ds.id, reason: v } }, 'Sent to Sai'); }
+  if (ds.askok) { t.disabled = true; return cycDo('decideAsk', { id: ds.askok, ok: true }, 'Approved and changed'); }
+  if (ds.askno) return askReject(ds.askno);
+  if (t.id === 'rj_go') { t.disabled = true; return cycDo('decideAsk', { id: ds.id, ok: false, note: ($('rj_note').value || '').trim() }, 'Rejected'); }
+  if (ds.askwd) { if (!confirm('Take back this ask?')) return; return cycDo('withdrawAsk', { id: ds.askwd }, 'Taken back'); }
+  if (ds.askbill) { t.disabled = true; try { const r = await api('askBill', { id: ds.askbill }); const src = 'data:' + r.mime + ';base64,' + r.data; const box = $('ab_' + ds.askbill); if (box) box.innerHTML = r.mime === 'application/pdf' ? '<a class="btn" href="' + src + '" download="bill.pdf">Download PDF</a>' : '<img alt="Bill" src="' + src + '" style="max-width:100%;margin-top:8px;border-radius:12px;border:1px solid #2B2621">'; } catch (e) { toast(e.message); } t.disabled = false; return; }
   if (t.id === 'f_rcx') { readForm(); F.rc = null; return drawForm(); }
   if (t.id === 'signOut') return signOut();
   if (ds.edit) return editExpense(ds.edit);
