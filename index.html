@@ -1239,8 +1239,9 @@ function askReject(id) {
 function settleState() {
   const p = phase(), D = S.D;
   if (p === 'add' || p === 'review') return '<div class="lockn">\ud83d\udd12 <span>Settle up opens in the <b>Settle</b> phase. These amounts can still change until then.</span></div>';
-  const inv = D.ids.filter((x) => Math.abs(D.paid[x] - D.share[x]) > 0.5), done = inv.filter((x) => Math.abs(D.bal[x]) < 0.5).length;
-  const bar = inv.length ? '<div class="cyc" style="margin:0 0 16px"><div class="ph" style="margin:0"><h3>' + done + ' of ' + inv.length + ' settled</h3><span class="lbl num">' + Math.round(100 * done / inv.length) + '%</span></div><div class="prog"><i style="width:' + (100 * done / inv.length).toFixed(1) + '%"></i></div></div>' : '';
+  /* People who owe nothing count as settled, so the people being paid back count from the start. */
+  const inv = D.ids, done = inv.filter((x) => (D.bal[x] || 0) > -0.5).length;
+  const bar = inv.length ? '<div class="cyc" style="margin:0 0 16px"><div class="ph" style="margin:0"><h3>' + done + ' of ' + inv.length + ' people settled</h3><span class="lbl num">' + Math.round(100 * done / inv.length) + '%</span></div><div class="prog"><i style="width:' + (100 * done / inv.length).toFixed(1) + '%"></i></div></div>' : '';
   return bar + (p === 'settle' ? '' : '<div class="lockn" style="margin-bottom:16px">\ud83d\udd12 <span>Settle up is closed for this trip.</span></div>');
 }
 async function cycDo(action, body, msg) {
